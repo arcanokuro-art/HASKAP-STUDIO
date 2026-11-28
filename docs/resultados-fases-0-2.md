@@ -2,7 +2,7 @@
 
 ## Fase 0 · revisión y pruebas
 
-La [matriz inicial](fase-0-auditoria-inicial.md) identifica las ramas, los commits y las categorías de reutilización. Se revisaron además estas superficies en las revisiones identificadas allí. PortAudio se evaluó también en la revisión estable v19.7.0 usada para la implementación.
+La [matriz inicial](fase-0-auditoria-inicial.md) identifica las ramas, los commits y las categorías de reutilización. Se revisaron además estas superficies en las revisiones identificadas allí. PortAudio se evaluó también en la revisión estable v19.7.0 usada para la implementación. El [SBOM de Foundation](sbom-foundation.cdx.json) identifica las dependencias directas fijadas en código y CI.
 
 | Referencia | Superficies inspeccionadas | Decisión |
 | --- | --- | --- |
@@ -22,17 +22,40 @@ En el prototipo propio se midió el tiempo de render de un patrón completo de d
 
 | Canales | Mediana | Percentil 95 |
 | ---: | ---: | ---: |
-| 1 | 1.167 ms | 1.562 ms |
-| 8 | 10.547 ms | 13.154 ms |
-| 32 | 47.109 ms | 53.519 ms |
+| 1 | 1.283 ms | 2.009 ms |
+| 8 | 9.114 ms | 9.916 ms |
+| 32 | 38.650 ms | 53.781 ms |
 
-Estos tiempos incluyen síntesis y asignación del búfer en el hilo de preparación. La salida se valida de forma independiente con `bash tests/alsa-output.sh build/audio-test`. Esta prueba capturó 357120 bytes de PCM mediante PortAudio y ALSA en un dispositivo virtual. Quedan pendientes la ejecución de los otros motores con la misma carga, la revisión de licencias transitivas archivo por archivo y las pruebas físicas de latencia y estabilidad en los tres sistemas operativos.
+Estos tiempos incluyen síntesis y asignación del búfer en el hilo de preparación. La salida se valida de forma independiente con `bash tests/alsa-output.sh build/audio-test`. Esta prueba capturó 357120 bytes de PCM mediante PortAudio y ALSA en un dispositivo virtual. Quedan pendientes un ensayo equivalente de Tracktion y la comparación con el mismo DSP, la revisión de licencias transitivas archivo por archivo y las pruebas físicas de latencia y estabilidad en los tres sistemas operativos.
+
+### Sondas de referencia
+
+Para SoundCraft se ejecutó la [sonda reproducible](../benchmarks/soundcraft-probe.rs) con el mismo número de canales, duración, frecuencia y eventos de nota que el patrón de Haskap. La sonda mide creación, preparación, síntesis y mezcla en memoria. SoundCraft usa su sintetizador sustractivo con envolventes y filtrado. Haskap usa un oscilador sencillo. Los resultados miden estas dos configuraciones y sirven para dimensionar el prototipo. Una evaluación de motores que aísle el costo de la arquitectura necesitará el mismo algoritmo, un tamaño de bloque equivalente y mediciones de latencia y memoria.
+
+| Canales | Mediana SoundCraft | P95 SoundCraft |
+| ---: | ---: | ---: |
+| 1 | 7.749 ms | 8.187 ms |
+| 8 | 58.832 ms | 80.804 ms |
+| 32 | 250.258 ms | 291.174 ms |
+
+El pico RSS observado mediante `/proc/<pid>/status` fue 3620 KiB para la sonda Haskap y 3024 KiB para la de SoundCraft. Son procesos de consola, con muestreo cada 10 ms, sin GUI ni salida física. Estos valores incluyen código, asignadores y bibliotecas de cada proceso.
 
 ### Comprobaciones de referencia
 
-- SoundCraft, commit `ab682bf54e63`. Con Rust 1.95.0 se ejecutó `cargo test --locked -p soundcraft-dsp --lib`: 50 pruebas aprobadas, incluidas precisión de eventos del sampler, ADSR, paneo, true peak y resampling. El tiempo de esta suite corresponde a una carga diferente del renderizador de Haskap.
+- SoundCraft, commit `ab682bf54e63`. Con Rust 1.95.0 se ejecutó `cargo test --locked -p soundcraft-dsp --lib`: 50 pruebas aprobadas, incluidas precisión de eventos del sampler, ADSR, paneo, true peak y resampling.
+- Lemon Studio, commit `0aa419ce8815`. Con Rust 1.95.0 y el directorio de encabezados de GCC indicado a bindgen, se ejecutó `cargo test --locked -p os-dsp --lib`: 53 pruebas aprobadas. Cubren paneo, filtros, afinación, estiramiento y remuestreo.
 - Tracktion Engine, commit `691df2a80294`, con su submódulo JUCE `7ff644f65d7d`. Se revisó el target `Benchmarks` y el flujo que lo ejecuta en CI. La primera configuración local se detuvo al compilar `juceaide` por falta de encabezados FreeType y otras dependencias de desarrollo de Linux.
 - [Manual oficial de REAPER 7.86](https://dlx.reaper.fm/userguide/ReaperUserGuide786c.pdf), secciones 2.23, 2.27 y 12.7. Se verificaron la matriz de rutas, el acoplamiento de paneles y el administrador de pistas. El acoplamiento inspiró el uso de docks nativos de Qt.
+
+### Correspondencias funcionales
+
+| Referencia | Contrato de producto para Haskap |
+| --- | --- |
+| [FL Studio](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_workflow.htm) | Compartir eventos entre Channel Rack, Piano Roll y arreglo. La secuencia lineal y los buses se incorporan en las Fases 3 y 4. |
+| [Lemon Drum Sampler](https://getlemonstudio.app/wiki/plugins/instruments/lemon-drum-sampler/) | Separar pad, muestra y capa de velocidad. El manual documenta afinación, grupos de corte y reproducción de capas de kits existentes. La creación de capas en su interfaz tiene una limitación documentada. |
+| [REAPER](https://dlx.reaper.fm/userguide/ReaperUserGuide786c.pdf) | Acoplar paneles y organizar sesiones sin fijar su posición de forma permanente. La matriz de rutas inspira la Fase 4. |
+| [Waves CLA Vocals](https://assets.wavescdn.com/pdf/plugins/cla-vocals.pdf) | Inspiración para los controles de nivel, graves, agudos, compresión, reverb, delay y separación estéreo. El ecualizador de medios, el de-esser, la puerta y la corrección de tono son ampliaciones de Haskap. |
+| [FabFilter](https://www.fabfilter.com/products) | Verificados Pro-Q 4, Pro-C 3, Pro-L 2, Pro-R 2, Pro-MB, Pro-DS, Pro-G, Saturn 2, Timeless 3, Volcano 3, Twin 3, One, Simplon y Micro como referencias de su categoría. Sirven para delimitar la futura suite nativa. |
 
 ## Fase 1 · Foundation
 
@@ -48,6 +71,6 @@ El editor usa 16 divisiones por compás. Se prepara un búfer al iniciar la repr
 
 ## Verificación
 
-- `audio-core` comprueba WAV válido y truncado, conversión de frecuencia, paneo, probabilidad e intercambio MIDI.
+- `audio-core` comprueba WAV válido y truncado, conversión de frecuencia, paneo, probabilidad por canal y nota, desplazamiento temporal, compás e intercambio MIDI.
 - `localization` verifica el primer inicio es-MX, el cambio de idioma, la persistencia, edición compartida entre paneles, guardado y reapertura y deshacer/rehacer.
-- GitHub Actions compila, prueba y prepara artefactos de Windows, Linux y macOS en el PR de Foundation. La prueba adicional de Linux utiliza la salida virtual ALSA.
+- [GitHub Actions #15](https://github.com/arcanokuro-art/HASKAP-STUDIO/actions/runs/46160291980) compiló, probó y preparó artefactos de Windows, Ubuntu y macOS. La prueba adicional de Ubuntu utiliza la salida virtual ALSA. Se descargó y abrió el paquete Linux en Xvfb con las bibliotecas Qt del propio paquete. La importación de un WAV PCM mono de 32 kHz seguida de Reproducir produjo 180480 bytes PCM en la salida virtual. Al repetir con el volumen maestro al 0 %, el archivo capturado quedó en silencio. Las pruebas de audio y MIDI en hardware físico y las compilaciones ARM64 adicionales requieren infraestructura de prueba específica.

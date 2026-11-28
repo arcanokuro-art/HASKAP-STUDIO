@@ -17,4 +17,6 @@ cmake --install build --prefix "$PWD/build/instalacion"
 CMake descarga las revisiones fijadas de PortAudio y RtMidi. Usa `-DHASKAP_DEPLOY_QT=ON` para preparar un artefacto de pruebas con las bibliotecas Qt.
 
 - [Componentes de terceros](THIRD_PARTY_NOTICES.md)
-- [Auditoría de referencias](docs/fase-0-auditoria-inicial.md)
+- [Informe de las fases 0 a 2](docs/resultados-fases-0-2.md)
+- [Matriz inicial de referencias](docs/fase-0-auditoria-inicial.md)
+- [SBOM de Foundation](docs/sbom-foundation.cdx.json)

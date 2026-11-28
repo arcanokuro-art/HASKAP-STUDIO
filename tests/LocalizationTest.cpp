@@ -54,10 +54,14 @@ int main(int argc, char *argv[])
                     "The rack and piano roll must share note data"))
             return 1;
         project.beats = 7;
+        project.wave = temp.filePath(QStringLiteral("media/test.wav"));
+        notes[1].offset = -6;
+        notes[1].probability = 52;
         const auto path = temp.filePath(QStringLiteral("session.haskap"));
         saveProject(path, project);
         const auto restored = openProject(path);
-        if (!verify(restored.beats == 7 && restored.patterns.front().channels.front().notes == notes,
+        if (!verify(restored.beats == 7 && restored.wave == project.wave
+                    && restored.patterns.front().channels.front().notes == notes,
                     "Project fields and notes must round-trip"))
             return 1;
         piano.findChild<QPushButton *>(QStringLiteral("undo"))->click();

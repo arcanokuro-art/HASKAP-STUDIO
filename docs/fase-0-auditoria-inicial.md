@@ -1,5 +1,7 @@
 # Fase 0 de Haskap Studio
 
+Consulta el [informe de las fases 0 a 2](resultados-fases-0-2.md) para las pruebas y las decisiones posteriores.
+
 Revisión inicial de fuentes y arquitectura, 28 de noviembre de 2026. La matriz enlaza el commit revisado de cada repositorio. Las clasificaciones son decisiones preliminares de integración. Las licencias por archivo, submódulos, backends, recursos y cadena de distribución se verifican al elegir un componente concreto.
 
 | Repositorio | Rama y revisión | Hallazgo inicial | Uso y costo de integración |

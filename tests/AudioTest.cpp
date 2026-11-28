@@ -78,6 +78,21 @@ bool core()
                                   [](auto frame) { return std::abs(frame.left) > 0.01f; }),
                "A three-step cycle must repeat at step four"))
         return false;
+    channel.cycleLength = haskap::stepsPerBar;
+    channel.notes.front().probability = 0;
+    const auto silentNote = haskap::renderPattern(pattern, 120, 48000);
+    if (!check(std::ranges::none_of(silentNote.frames, [](auto frame) { return frame.left != 0; }),
+               "A note with zero probability must be silent"))
+        return false;
+    channel.notes.front().probability = 100;
+    channel.notes.front().offset = 40;
+    const auto delayed = haskap::renderPattern(pattern, 120, 48000);
+    if (!check(std::ranges::none_of(std::span(delayed.frames).first(2400), [](auto frame) { return frame.left != 0; })
+               && std::ranges::any_of(std::span(delayed.frames).subspan(2400, 6000),
+                                     [](auto frame) { return std::abs(frame.left) > 0.01f; }),
+               "A positive note offset must leave the beginning silent"))
+        return false;
+    channel.notes.front().offset = 0;
     const auto oddMeter = haskap::renderPattern(pattern, 120, 48000, 7, 8);
     if (!check(oddMeter.frames.size() == 84000, "A 7/8 bar must render for 1.75 seconds at 120 BPM"))
         return false;
