@@ -42,6 +42,8 @@ MainWindow::MainWindow(Localization &localization)
         "QDockWidget > QWidget, QToolBar, QMenuBar, QMenu, QStatusBar { background: #181C25; color: white; }"
         "QLabel { color: white; } QTableView, QListWidget { background: #181C25; color: white; gridline-color: #292E39; }"
         "QHeaderView::section { background: #292E39; color: white; padding: 3px; border: 0; }"
+        "QHeaderView, QTableCornerButton::section { background: #292E39; }"
+        "QCheckBox { color: white; }"
         "QPushButton, QLineEdit, QComboBox, QSpinBox { background: #292E39; color: white; }"
         "QProgressBar { background: #292E39; color: white; border: 0; }"
         "QProgressBar::chunk { background: #22C55E; }"

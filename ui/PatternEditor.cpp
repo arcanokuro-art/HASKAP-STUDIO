@@ -457,6 +457,9 @@ void PatternEditor::refreshPiano()
                 : offset == 0 ? QStringLiteral("#7c3aed") : QStringLiteral("#514176");
             auto *cell = new QTableWidgetItem(current && offset == 0 ? QString::number(note.velocity) : QString{});
             cell->setBackground(QColor(color));
+            if (current && offset == 0)
+                cell->setToolTip(tr("Probabilidad: %1 % · Desplazamiento: %2 % del paso")
+                    .arg(note.probability).arg(note.offset));
             cell->setTextAlignment(Qt::AlignCenter);
             piano_->setItem(127 - note.pitch, note.step + offset, cell);
         }
@@ -561,7 +564,8 @@ void PatternEditor::pianoMenu(const QPoint &position)
     auto *cut = menu.addAction(tr("Cortar selección"));
     auto *paste = menu.addAction(tr("Pegar notas desde este paso"));
     auto *velocityEdit = menu.addAction(tr("Aplicar velocidad a notas seleccionadas"));
-    auto *vary = menu.addAction(tr("Humanizar velocidad de la selección"));
+    auto *vary = menu.addAction(tr("Humanizar tiempo y velocidad de la selección"));
+    auto *probability = menu.addAction(tr("Probabilidad de las notas seleccionadas…"));
     auto *duration = menu.addAction(tr("Aplicar duración a notas seleccionadas"));
     auto *quantize = menu.addAction(tr("Cuantizar selección a corcheas"));
     auto *scales = menu.addMenu(tr("Guía de escala"));
@@ -581,6 +585,7 @@ void PatternEditor::pianoMenu(const QPoint &position)
     cut->setEnabled(!selected.empty());
     velocityEdit->setEnabled(!selected.empty());
     vary->setEnabled(!selected.empty());
+    probability->setEnabled(!selected.empty());
     duration->setEnabled(!selected.empty());
     quantize->setEnabled(!selected.empty());
     const auto index = piano_->indexAt(position);
@@ -624,6 +629,20 @@ void PatternEditor::pianoMenu(const QPoint &position)
         }
         return;
     }
+    if (choice == probability) {
+        bool ok = false;
+        const int value = QInputDialog::getInt(piano_, tr("Probabilidad de las notas"),
+            tr("Probabilidad de reproducir cada nota (%)"), 100, 0, 100, 1, &ok);
+        if (ok) {
+            remember();
+            for (auto &note : notes)
+                if (isSelected(note))
+                    note.probability = value;
+            refresh();
+            emit edited();
+        }
+        return;
+    }
     remember();
     if (choice == paste) {
         for (auto note : clipboard_) {
@@ -647,6 +666,7 @@ void PatternEditor::pianoMenu(const QPoint &position)
             if (!isSelected(note))
                 continue;
             note.step = std::min((note.step + 1) / 2 * 2, haskap::stepsPerBar - 2);
+            note.offset = 0;
             note.length = std::min(note.length, haskap::stepsPerBar - note.step);
             std::erase_if(notes, [&note](const auto &existing) {
                 return existing.pitch == note.pitch && existing.step == note.step;
@@ -668,6 +688,8 @@ void PatternEditor::pianoMenu(const QPoint &position)
             else
                 note.velocity = choice == velocityEdit ? velocity_->value()
                     : std::clamp(note.velocity + offset, 1, 127);
+            if (choice == vary)
+                note.offset = std::clamp(note.offset + offset, -40, 40);
         }
         refresh();
         emit edited();

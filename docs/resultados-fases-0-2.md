@@ -8,7 +8,7 @@ La [matriz inicial](fase-0-auditoria-inicial.md) identifica las ramas, los commi
 | --- | --- | --- |
 | SoundCraft | `docs/architecture.md`, lockfile y manifiestos de `engine` y `dsp`. El motor de comandos y el DSP son crates diferentes. | Referencia de modularidad. Un puente Rust/C requeriría acordar el ciclo de vida y la propiedad de los búferes y medirlo. |
 | Lemon Studio | Manifiestos de `os-engine`, `os-dsp` y `lemon-drum-sampler`. Hay fronteras entre carga y render, DSP reutilizable y plugin CLAP/VST3. | Estudiar flujos; usar el modelo propio de patrones. |
-| Audacity | README, CMake y licencia. La rama de Audacity 4 incorpora Muse Framework y conserva código `au3`. El árbol anterior 3.x tiene instrucciones de compilación distintas. La distribución se identifica como GPLv3 y algunos archivos tienen términos distintos. | Referencia de edición y restauración. Fijar el archivo y la versión antes de evaluar una adaptación. |
+| Audacity | README, CMake y licencia. La rama de Audacity 4 incorpora Muse Framework y conserva código `au3`. El [tag 3.7.9](https://github.com/audacity/audacity/tree/86d74c770974b25188ca2f23bcce47c1181bd08a) documenta CMake y Conan 2 y el árbol de desarrollo de Audacity 4 organiza el nuevo front-end sobre Muse Framework. La distribución se identifica como GPLv3 y algunos archivos tienen términos distintos. | Referencia de edición y restauración. Fijar el archivo y la versión antes de evaluar una adaptación. |
 | LMMS | Motor de audio C++, fuentes y preparación de plugins mediante CMake, licencia GPL de la distribución. | Referencia para separar el estado del secuenciador, la interfaz y el renderizado. |
 | Ardour | `wscript`, código de proceso de sesión y rutas de audio en `libs/ardour`. | Referencia para grabación, rutas, buses, pruebas de sincronización y latencia. |
 | JUCE | Declaraciones de módulos de DSP y dispositivos y términos de licencia. | Candidato condicionado a una necesidad concreta que justifique adoptar un segundo framework. |
@@ -18,15 +18,21 @@ La [matriz inicial](fase-0-auditoria-inicial.md) identifica las ramas, los commi
 | CLAP | Licencia y cabeceras de plugin, eventos y procesamiento. | Referencia para el futuro adaptador de plugins y su contrato de eventos. |
 | Surge XT | Código de sintetizador y almacenamiento, CMake y licencia GPLv3. | Referencia de síntesis y candidato como plugin instalado independientemente para pruebas futuras. |
 
-En el prototipo propio se midió el tiempo de render de un patrón completo de dos segundos, a 48 kHz, 120 BPM, con cuatro notas por canal y 20 iteraciones medidas tras una de calentamiento. Prueba reproducible en Release con `audio-test --benchmark`. GNU C++ 14.2 en Linux x86-64, en el entorno de trabajo compartido.
+En el prototipo propio se midió el tiempo de render de un patrón completo de dos segundos, a 48 kHz, 120 BPM, con cuatro notas por canal y 20 iteraciones medidas tras una de calentamiento. Prueba reproducible en Release con `audio-test --benchmark`. GNU C++ 14.2 en Linux x86-64, CPU AMD EPYC 9V74, en el entorno de trabajo compartido.
 
 | Canales | Mediana | Percentil 95 |
 | ---: | ---: | ---: |
-| 1 | 1.119 ms | 1.245 ms |
-| 8 | 8.898 ms | 9.343 ms |
-| 32 | 35.702 ms | 37.530 ms |
+| 1 | 1.167 ms | 1.562 ms |
+| 8 | 10.547 ms | 13.154 ms |
+| 32 | 47.109 ms | 53.519 ms |
 
 Estos tiempos incluyen síntesis y asignación del búfer en el hilo de preparación. La salida se valida de forma independiente con `bash tests/alsa-output.sh build/audio-test`. Esta prueba capturó 357120 bytes de PCM mediante PortAudio y ALSA en un dispositivo virtual. Quedan pendientes la ejecución de los otros motores con la misma carga, la revisión de licencias transitivas archivo por archivo y las pruebas físicas de latencia y estabilidad en los tres sistemas operativos.
+
+### Comprobaciones de referencia
+
+- SoundCraft, commit `ab682bf54e63`. Con Rust 1.95.0 se ejecutó `cargo test --locked -p soundcraft-dsp --lib`: 50 pruebas aprobadas, incluidas precisión de eventos del sampler, ADSR, paneo, true peak y resampling. El tiempo de esta suite corresponde a una carga diferente del renderizador de Haskap.
+- Tracktion Engine, commit `691df2a80294`, con su submódulo JUCE `7ff644f65d7d`. Se revisó el target `Benchmarks` y el flujo que lo ejecuta en CI. La primera configuración local se detuvo al compilar `juceaide` por falta de encabezados FreeType y otras dependencias de desarrollo de Linux.
+- [Manual oficial de REAPER 7.86](https://dlx.reaper.fm/userguide/ReaperUserGuide786c.pdf), secciones 2.23, 2.27 y 12.7. Se verificaron la matriz de rutas, el acoplamiento de paneles y el administrador de pistas. El acoplamiento inspiró el uso de docks nativos de Qt.
 
 ## Fase 1 · Foundation
 
@@ -36,7 +42,7 @@ La interfaz Qt conserva es-MX desde el primer arranque e incorpora transporte, B
 
 ## Fase 2 · composición inicial
 
-Channel Rack y Piano Roll utilizan los mismos eventos y el mismo renderizador. Hay patrones y canales múltiples, cuatro timbres sintetizados, pasos, velocidad, duración, volumen, panorama, mute, solo, swing, probabilidad por canal, notas fantasma, selección, transposición, duplicación y borrado, portapapeles, ciclos rítmicos de longitud independiente, acordes y arpegios iniciales, variación de velocidad, guías de escala, cuantización de la selección, zoom y deshacer/rehacer. La importación MIDI admite archivos SMF 0 y 1 de hasta cuatro pulsos y cuantiza notas a semicorcheas. La exportación escribe SMF 0 del canal activo.
+Channel Rack y Piano Roll utilizan los mismos eventos y el mismo renderizador. Hay patrones y canales múltiples, cuatro timbres sintetizados, pasos, velocidad, duración, volumen, panorama, mute, solo, swing, probabilidad por canal y por nota, notas fantasma, selección, transposición, duplicación y borrado, portapapeles, ciclos rítmicos de longitud independiente, acordes y arpegios iniciales, variación de tiempo y velocidad, guías de escala, cuantización de la selección, zoom y deshacer/rehacer. La importación MIDI admite archivos SMF 0 y 1 de hasta cuatro pulsos y cuantiza notas a semicorcheas. La exportación escribe SMF 0 del canal activo.
 
 El editor usa 16 divisiones por compás. Se prepara un búfer al iniciar la reproducción y se repite en bucle. Reiniciar la reproducción aplica las ediciones de patrón, tempo o compás. La entrada RtMidi permite capturar notas en el paso seleccionado. Quedan pendientes la grabación MIDI en tiempo real, automatización, MPE, polirritmos con ciclos que atraviesen el límite del compás, edición microtonal, afinaciones detalladas y los modos lineal e híbrido.
 

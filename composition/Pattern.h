@@ -13,6 +13,8 @@ struct Note {
     int pitch{60};
     int length{1};
     int velocity{100};
+    int probability{100};
+    int offset{};
     bool operator==(const Note &) const = default;
 };
 

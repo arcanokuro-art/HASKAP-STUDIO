@@ -4,64 +4,64 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../../app/MainWindow.cpp" line="54"/>
+        <location filename="../../app/MainWindow.cpp" line="56"/>
         <source>%1 es una estación de trabajo de audio digital en desarrollo.
 Motor de audio: %2.</source>
         <translation>%1 es una estación de trabajo de audio digital en desarrollo.
 Motor de audio: %2.</translation>
     </message>
     <message>
-        <location filename="../../app/MainWindow.cpp" line="70"/>
+        <location filename="../../app/MainWindow.cpp" line="72"/>
         <source>&amp;Archivo</source>
         <translation>&amp;Archivo</translation>
     </message>
     <message>
-        <location filename="../../app/MainWindow.cpp" line="71"/>
+        <location filename="../../app/MainWindow.cpp" line="73"/>
         <source>&amp;Configuración</source>
         <translation>&amp;Configuración</translation>
     </message>
     <message>
-        <location filename="../../app/MainWindow.cpp" line="72"/>
+        <location filename="../../app/MainWindow.cpp" line="74"/>
         <source>&amp;Idioma</source>
         <translation>&amp;Idioma</translation>
     </message>
     <message>
-        <location filename="../../app/MainWindow.cpp" line="73"/>
+        <location filename="../../app/MainWindow.cpp" line="75"/>
         <source>Ay&amp;uda</source>
         <translation>Ay&amp;uda</translation>
     </message>
     <message>
-        <location filename="../../app/MainWindow.cpp" line="74"/>
+        <location filename="../../app/MainWindow.cpp" line="76"/>
         <source>&amp;Salir</source>
         <translation>&amp;Salir</translation>
     </message>
     <message>
-        <location filename="../../app/MainWindow.cpp" line="75"/>
+        <location filename="../../app/MainWindow.cpp" line="77"/>
         <source>&amp;Acerca de %1</source>
         <translation>&amp;Acerca de %1</translation>
     </message>
     <message>
-        <location filename="../../app/MainWindow.cpp" line="53"/>
+        <location filename="../../app/MainWindow.cpp" line="55"/>
         <source>Acerca de %1</source>
         <translation>Acerca de %1</translation>
     </message>
     <message>
-        <location filename="../../app/MainWindow.cpp" line="76"/>
+        <location filename="../../app/MainWindow.cpp" line="78"/>
         <source>Versión en desarrollo</source>
         <translation>Versión en desarrollo</translation>
     </message>
     <message>
-        <location filename="../../app/MainWindow.cpp" line="86"/>
+        <location filename="../../app/MainWindow.cpp" line="88"/>
         <source>Español (México)</source>
         <translation>Español (México)</translation>
     </message>
     <message>
-        <location filename="../../app/MainWindow.cpp" line="87"/>
+        <location filename="../../app/MainWindow.cpp" line="89"/>
         <source>%1 (%2)</source>
         <translation>%1 (%2)</translation>
     </message>
     <message>
-        <location filename="../../app/MainWindow.cpp" line="95"/>
+        <location filename="../../app/MainWindow.cpp" line="97"/>
         <source>No se pudo cargar el idioma %1.</source>
         <translation>No se pudo cargar el idioma %1.</translation>
     </message>
@@ -79,252 +79,272 @@ Motor de audio: %2.</translation>
         <translation>Canal %1</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="478"/>
+        <location filename="../../ui/PatternEditor.cpp" line="461"/>
+        <source>Probabilidad: %1 % · Desplazamiento: %2 % del paso</source>
+        <translation>Probabilidad: %1 % · Desplazamiento: %2 % del paso</translation>
+    </message>
+    <message>
+        <location filename="../../ui/PatternEditor.cpp" line="481"/>
         <source>Añadir patrón</source>
         <translation>Añadir patrón</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="479"/>
+        <location filename="../../ui/PatternEditor.cpp" line="482"/>
         <source>Duplicar patrón</source>
         <translation>Duplicar patrón</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="480"/>
+        <location filename="../../ui/PatternEditor.cpp" line="483"/>
         <source>Eliminar patrón</source>
         <translation>Eliminar patrón</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="481"/>
+        <location filename="../../ui/PatternEditor.cpp" line="484"/>
         <source>Añadir canal</source>
         <translation>Añadir canal</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="482"/>
+        <location filename="../../ui/PatternEditor.cpp" line="485"/>
         <source>Eliminar canal</source>
         <translation>Eliminar canal</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="484"/>
+        <location filename="../../ui/PatternEditor.cpp" line="487"/>
         <source>−1 semitono</source>
         <translation>−1 semitono</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="485"/>
+        <location filename="../../ui/PatternEditor.cpp" line="488"/>
         <source>+1 semitono</source>
         <translation>+1 semitono</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="486"/>
+        <location filename="../../ui/PatternEditor.cpp" line="489"/>
         <source>Duplicar</source>
         <translation>Duplicar</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="487"/>
+        <location filename="../../ui/PatternEditor.cpp" line="490"/>
         <source>Borrar</source>
         <translation>Borrar</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="488"/>
+        <location filename="../../ui/PatternEditor.cpp" line="491"/>
         <source>Deshacer</source>
         <translation>Deshacer</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="489"/>
+        <location filename="../../ui/PatternEditor.cpp" line="492"/>
         <source>Rehacer</source>
         <translation>Rehacer</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="493"/>
+        <location filename="../../ui/PatternEditor.cpp" line="496"/>
         <source>Lápiz</source>
         <translation>Lápiz</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="493"/>
+        <location filename="../../ui/PatternEditor.cpp" line="496"/>
         <source>Borrador</source>
         <translation>Borrador</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="493"/>
+        <location filename="../../ui/PatternEditor.cpp" line="496"/>
         <source>Selección</source>
         <translation>Selección</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="493"/>
+        <location filename="../../ui/PatternEditor.cpp" line="496"/>
         <source>Pincel</source>
         <translation>Pincel</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="496"/>
+        <location filename="../../ui/PatternEditor.cpp" line="499"/>
         <source>Seno</source>
         <translation>Seno</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="496"/>
+        <location filename="../../ui/PatternEditor.cpp" line="499"/>
         <source>Triángulo</source>
         <translation>Triángulo</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="496"/>
+        <location filename="../../ui/PatternEditor.cpp" line="499"/>
         <source>Pulso</source>
         <translation>Pulso</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="496"/>
+        <location filename="../../ui/PatternEditor.cpp" line="499"/>
         <source>Percusión</source>
         <translation>Percusión</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="497"/>
+        <location filename="../../ui/PatternEditor.cpp" line="500"/>
         <source>Nombre del canal</source>
         <translation>Nombre del canal</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="498"/>
+        <location filename="../../ui/PatternEditor.cpp" line="501"/>
         <source>Silenciar</source>
         <translation>Silenciar</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="499"/>
+        <location filename="../../ui/PatternEditor.cpp" line="502"/>
         <source>Solo</source>
         <translation>Solo</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="500"/>
+        <location filename="../../ui/PatternEditor.cpp" line="503"/>
         <source>Vol. </source>
         <translation>Vol. </translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="501"/>
+        <location filename="../../ui/PatternEditor.cpp" line="504"/>
         <source>Pan. </source>
         <translation>Pan. </translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="502"/>
+        <location filename="../../ui/PatternEditor.cpp" line="505"/>
         <source>Prob. </source>
         <translation>Prob. </translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="503"/>
+        <location filename="../../ui/PatternEditor.cpp" line="506"/>
         <source>Swing </source>
         <translation>Swing </translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="504"/>
+        <location filename="../../ui/PatternEditor.cpp" line="507"/>
         <source>Velocidad </source>
         <translation>Velocidad </translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="505"/>
+        <location filename="../../ui/PatternEditor.cpp" line="508"/>
         <source>Duración </source>
         <translation>Duración </translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="512"/>
+        <location filename="../../ui/PatternEditor.cpp" line="515"/>
         <source>Duplicar canal</source>
         <translation>Duplicar canal</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="513"/>
+        <location filename="../../ui/PatternEditor.cpp" line="516"/>
         <source>Longitud del ciclo del canal…</source>
         <translation>Longitud del ciclo del canal…</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="514"/>
+        <location filename="../../ui/PatternEditor.cpp" line="517"/>
         <source>Subir canal</source>
         <translation>Subir canal</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="515"/>
+        <location filename="../../ui/PatternEditor.cpp" line="518"/>
         <source>Bajar canal</source>
         <translation>Bajar canal</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="528"/>
+        <location filename="../../ui/PatternEditor.cpp" line="531"/>
         <source>Ciclo rítmico</source>
         <translation>Ciclo rítmico</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="528"/>
+        <location filename="../../ui/PatternEditor.cpp" line="531"/>
         <source>Pasos por ciclo</source>
         <translation>Pasos por ciclo</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="556"/>
+        <location filename="../../ui/PatternEditor.cpp" line="559"/>
         <source>Insertar acorde mayor</source>
         <translation>Insertar acorde mayor</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="557"/>
+        <location filename="../../ui/PatternEditor.cpp" line="560"/>
         <source>Insertar acorde menor</source>
         <translation>Insertar acorde menor</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="558"/>
+        <location filename="../../ui/PatternEditor.cpp" line="561"/>
         <source>Insertar arpegio mayor</source>
         <translation>Insertar arpegio mayor</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="560"/>
+        <location filename="../../ui/PatternEditor.cpp" line="563"/>
         <source>Copiar selección</source>
         <translation>Copiar selección</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="561"/>
+        <location filename="../../ui/PatternEditor.cpp" line="564"/>
         <source>Cortar selección</source>
         <translation>Cortar selección</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="562"/>
+        <location filename="../../ui/PatternEditor.cpp" line="565"/>
         <source>Pegar notas desde este paso</source>
         <translation>Pegar notas desde este paso</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="563"/>
+        <location filename="../../ui/PatternEditor.cpp" line="566"/>
         <source>Aplicar velocidad a notas seleccionadas</source>
         <translation>Aplicar velocidad a notas seleccionadas</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="564"/>
-        <source>Humanizar velocidad de la selección</source>
-        <translation>Humanizar velocidad de la selección</translation>
+        <location filename="../../ui/PatternEditor.cpp" line="567"/>
+        <source>Humanizar tiempo y velocidad de la selección</source>
+        <translation>Humanizar tiempo y velocidad de la selección</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="565"/>
+        <location filename="../../ui/PatternEditor.cpp" line="568"/>
+        <source>Probabilidad de las notas seleccionadas…</source>
+        <translation>Probabilidad de las notas seleccionadas…</translation>
+    </message>
+    <message>
+        <location filename="../../ui/PatternEditor.cpp" line="634"/>
+        <source>Probabilidad de las notas</source>
+        <translation>Probabilidad de las notas</translation>
+    </message>
+    <message>
+        <location filename="../../ui/PatternEditor.cpp" line="635"/>
+        <source>Probabilidad de reproducir cada nota (%)</source>
+        <translation>Probabilidad de reproducir cada nota (%)</translation>
+    </message>
+    <message>
+        <location filename="../../ui/PatternEditor.cpp" line="569"/>
         <source>Aplicar duración a notas seleccionadas</source>
         <translation>Aplicar duración a notas seleccionadas</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="566"/>
+        <location filename="../../ui/PatternEditor.cpp" line="570"/>
         <source>Cuantizar selección a corcheas</source>
         <translation>Cuantizar selección a corcheas</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="567"/>
+        <location filename="../../ui/PatternEditor.cpp" line="571"/>
         <source>Guía de escala</source>
         <translation>Guía de escala</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="568"/>
+        <location filename="../../ui/PatternEditor.cpp" line="572"/>
         <source>Cromática</source>
         <translation>Cromática</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="569"/>
+        <location filename="../../ui/PatternEditor.cpp" line="573"/>
         <source>Do mayor</source>
         <translation>Do mayor</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="570"/>
+        <location filename="../../ui/PatternEditor.cpp" line="574"/>
         <source>Do menor</source>
         <translation>Do menor</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="577"/>
+        <location filename="../../ui/PatternEditor.cpp" line="581"/>
         <source>Acercar</source>
         <translation>Acercar</translation>
     </message>
     <message>
-        <location filename="../../ui/PatternEditor.cpp" line="578"/>
+        <location filename="../../ui/PatternEditor.cpp" line="582"/>
         <source>Alejar</source>
         <translation>Alejar</translation>
     </message>

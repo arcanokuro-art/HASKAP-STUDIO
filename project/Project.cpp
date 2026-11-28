@@ -67,9 +67,14 @@ Project openProject(const QString &path)
                 throw std::runtime_error("notes");
             for (const auto event : notes) {
                 const auto note = event.toObject();
-                channel.notes.push_back({integer(note, "step", 0, haskap::stepsPerBar - 1),
+                haskap::Note eventNote{integer(note, "step", 0, haskap::stepsPerBar - 1),
                     integer(note, "pitch", 0, 127), integer(note, "length", 1, haskap::stepsPerBar),
-                    integer(note, "velocity", 1, 127)});
+                    integer(note, "velocity", 1, 127)};
+                if (note.contains(QStringLiteral("probability")))
+                    eventNote.probability = integer(note, "probability", 0, 100);
+                if (note.contains(QStringLiteral("offset")))
+                    eventNote.offset = integer(note, "offset", -40, 40);
+                channel.notes.push_back(eventNote);
             }
             pattern.channels.push_back(std::move(channel));
         }
@@ -87,7 +92,8 @@ void saveProject(const QString &path, const Project &project)
             QJsonArray notes;
             for (const auto &note : channel.notes)
                 notes.append(QJsonObject{{"step", note.step}, {"pitch", note.pitch},
-                    {"length", note.length}, {"velocity", note.velocity}});
+                    {"length", note.length}, {"velocity", note.velocity},
+                    {"probability", note.probability}, {"offset", note.offset}});
             channels.append(QJsonObject{{"name", QString::fromStdString(channel.name)},
                 {"voice", int(channel.voice)}, {"gain", channel.gain}, {"pan", channel.pan},
                 {"probability", channel.probability}, {"cycleLength", channel.cycleLength},

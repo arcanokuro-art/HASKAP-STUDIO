@@ -72,10 +72,12 @@ Audio renderPattern(const Pattern &pattern, int bpm, unsigned rate, int beats, i
                 continue;
             const double frequency = 440 * std::exp2((note.pitch - 69) / 12.0);
             for (int step = note.step; step < stepsPerBar; step += length) {
-                if (channel.probability < 100 && chance(random) > channel.probability)
+                const int probability = channel.probability * note.probability / 100;
+                if (probability < 100 && chance(random) > probability)
                     continue;
                 const double swing = step % 2 ? std::clamp(pattern.swing, 0, 100) * 0.004 : 0;
-                const auto start = std::size_t((step + swing) * stepFrames);
+                const auto offset = std::clamp(note.offset, -40, 40) / 100.0;
+                const auto start = std::size_t(std::max(0.0, step + swing + offset) * stepFrames);
                 const auto count = std::min(audio.frames.size() - start,
                                             std::size_t(std::min(note.length, length) * stepFrames));
                 for (std::size_t frame = 0; frame < count; ++frame) {

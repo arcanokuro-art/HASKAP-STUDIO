@@ -148,9 +148,10 @@ std::vector<std::uint8_t> exportMidi(const std::vector<Note> &notes, int bpm)
     using Event = std::tuple<int, int, int, int>;
     std::vector<Event> events;
     for (const auto &note : notes) {
-        const auto end = std::min(stepsPerBar, note.step + note.length);
-        events.emplace_back(note.step * ticksPerStep, 0x90, note.pitch, note.velocity);
-        events.emplace_back(end * ticksPerStep, 0x80, note.pitch, 0);
+        const auto start = std::max(0, note.step * ticksPerStep + note.offset * ticksPerStep / 100);
+        const auto end = std::min(stepsPerBar * ticksPerStep, start + note.length * ticksPerStep);
+        events.emplace_back(start, 0x90, note.pitch, note.velocity);
+        events.emplace_back(end, 0x80, note.pitch, 0);
     }
     std::ranges::sort(events);
     Bytes track{0, 0xff, 0x51, 3};
