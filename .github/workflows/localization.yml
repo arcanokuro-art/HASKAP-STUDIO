@@ -1,4 +1,4 @@
-name: Compilación y prueba de idiomas
+name: Compilación y pruebas de Foundation
 
 on:
   push:
@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 jobs:
-  localization:
+  foundation:
     strategy:
       fail-fast: false
       matrix:
@@ -20,11 +20,19 @@ jobs:
         with:
           version: '6.8.3'
           archives: ${{ runner.os == 'Linux' && 'qtbase qttools qttranslations icu' || 'qtbase qttools qttranslations' }}
-      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DHASKAP_DEPLOY_QT=ON
       - run: cmake --build build --config Release --parallel
       - run: ctest --test-dir build -C Release --output-on-failure
+      - name: Comprueba reproducción por ALSA
+        if: runner.os == 'Linux'
+        run: bash tests/alsa-output.sh build/audio-test
       - run: cmake --install build --config Release --prefix stage
+      - name: Conserva los permisos del ejecutable
+        if: runner.os != 'Windows'
+        run: tar -czf haskap-studio.tar.gz -C stage .
       - uses: actions/upload-artifact@v4
         with:
           name: haskap-studio-${{ matrix.platform }}
-          path: stage/
+          path: ${{ runner.os == 'Windows' && 'stage/' || 'haskap-studio.tar.gz' }}

@@ -1,5 +1,7 @@
 #include "MainWindow.h"
 #include "i18n/Localization.h"
+#include "ui/PatternEditor.h"
+#include "project/Project.h"
 
 #include <QApplication>
 #include <QDir>
@@ -8,6 +10,8 @@
 #include <QMenuBar>
 #include <QSettings>
 #include <QTemporaryDir>
+#include <QTableWidget>
+#include <QPushButton>
 #include <cstdio>
 
 namespace {
@@ -33,6 +37,37 @@ int main(int argc, char *argv[])
         return 1;
 
     const QStringList catalogs{QString::fromLocal8Bit(argv[1]), extraCatalogs};
+    {
+        Project project;
+        QWidget piano;
+        PatternEditor editor(project.patterns, &piano);
+        auto *steps = editor.findChild<QTableWidget *>(QStringLiteral("stepGrid"));
+        auto *grid = piano.findChild<QTableWidget *>(QStringLiteral("pianoGrid"));
+        if (!verify(steps && grid, "Composition panels must be present"))
+            return 1;
+        steps->cellClicked(0, 0);
+        grid->cellClicked(65, 4);
+        auto &notes = project.patterns.front().channels.front().notes;
+        if (!verify(notes.size() == 2 && notes[0].pitch == 60 && notes[1].pitch == 62
+                    && grid->item(67, 0) && !steps->item(0, 4)->text().isEmpty(),
+                    "The rack and piano roll must share note data"))
+            return 1;
+        project.beats = 7;
+        const auto path = temp.filePath(QStringLiteral("session.haskap"));
+        saveProject(path, project);
+        const auto restored = openProject(path);
+        if (!verify(restored.beats == 7 && restored.patterns.front().channels.front().notes == notes,
+                    "Project fields and notes must round-trip"))
+            return 1;
+        piano.findChild<QPushButton *>(QStringLiteral("undo"))->click();
+        if (!verify(project.patterns.front().channels.front().notes.size() == 1
+                    && !grid->item(65, 4), "Undo must refresh both panels"))
+            return 1;
+        piano.findChild<QPushButton *>(QStringLiteral("redo"))->click();
+        if (!verify(project.patterns.front().channels.front().notes.size() == 2
+                    && grid->item(65, 4), "Redo must restore the note"))
+            return 1;
+    }
     QSettings settings(temp.filePath(QStringLiteral("settings.ini")), QSettings::IniFormat);
     QLocale::setDefault(QLocale(QStringLiteral("ja_JP")));
     {

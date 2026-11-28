@@ -1,5 +1,6 @@
 #include "MainWindow.h"
 #include "i18n/Localization.h"
+#include "ui/SessionView.h"
 
 #include <QActionGroup>
 #include <QEvent>
@@ -21,16 +22,22 @@ MainWindow::MainWindow(Localization &localization)
       helpMenu_(menuBar()->addMenu(QString{})),
       quitAction_(fileMenu_->addAction(QString{})),
       aboutAction_(helpMenu_->addAction(QString{})),
-      languageActions_(new QActionGroup(languagesMenu_))
+      languageActions_(new QActionGroup(languagesMenu_)),
+      session_(new SessionView(*this, *fileMenu_, *settingsMenu_, *quitAction_))
 {
     setWindowTitle(studioName);
-    resize(960, 540);
+    resize(1420, 840);
+    setStyleSheet(QStringLiteral("QMainWindow, QDockWidget { background: #090D16; color: white; }"
+        "QDockWidget > QWidget, QToolBar, QMenuBar, QMenu, QStatusBar { background: #181C25; color: white; }"
+        "QLabel { color: white; } QTableView, QListWidget { background: #181C25; color: white; gridline-color: #292E39; }"
+        "QHeaderView::section { background: #292E39; color: white; padding: 3px; border: 0; }"
+        "QToolButton { color: white; } QToolButton:hover, QMenu::item:selected { background: #536DFE; }"));
     quitAction_->setMenuRole(QAction::QuitRole);
     aboutAction_->setMenuRole(QAction::AboutRole);
     connect(quitAction_, &QAction::triggered, this, &QWidget::close);
     connect(aboutAction_, &QAction::triggered, this, [this] {
         QMessageBox::about(this, tr("Acerca de %1").arg(studioName),
-            tr("%1 es una estación de trabajo de audio digital en desarrollo.\nMotor de audio previsto: %2.")
+            tr("%1 es una estación de trabajo de audio digital en desarrollo.\nMotor de audio: %2.")
                 .arg(studioName, engineName));
     });
     connect(languagesMenu_, &QMenu::aboutToShow, this, &MainWindow::refreshLanguages);
@@ -53,6 +60,7 @@ void MainWindow::retranslate()
     quitAction_->setText(tr("&Salir"));
     aboutAction_->setText(tr("&Acerca de %1").arg(studioName));
     statusBar()->showMessage(tr("Versión en desarrollo"));
+    session_->retranslate();
 }
 
 void MainWindow::refreshLanguages()

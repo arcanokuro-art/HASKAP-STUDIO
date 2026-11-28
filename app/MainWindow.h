@@ -6,6 +6,7 @@ class Localization;
 class QAction;
 class QActionGroup;
 class QMenu;
+class SessionView;
 
 class MainWindow final : public QMainWindow {
     Q_OBJECT
@@ -27,4 +28,5 @@ private:
     QAction *quitAction_;
     QAction *aboutAction_;
     QActionGroup *languageActions_;
+    SessionView *session_;
 };

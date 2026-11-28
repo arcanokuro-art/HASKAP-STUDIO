@@ -1,0 +1,8 @@
+# Componentes de terceros en Foundation
+
+| Componente | Uso | Versión y procedencia |
+| --- | --- | --- |
+| Qt | Core, Gui, Widgets y controles localizados. LinguistTools se usa al compilar. | Qt 6.5 como mínimo, 6.8.3 en CI. Consulta los [avisos por módulo de Qt](https://doc.qt.io/qt-6/licenses-used-in-qt.html) y la [información de licencias](https://www.qt.io/licensing/). |
+| PortAudio | Biblioteca C de salida estéreo y enumeración de dispositivos. | [v19.7.0, commit 147dd7225483](https://github.com/PortAudio/portaudio/tree/147dd722548358763a8b649b3e4b41dfffbcfbb6). CMake instala el archivo [LICENSE.txt](https://github.com/PortAudio/portaudio/blob/147dd722548358763a8b649b3e4b41dfffbcfbb6/LICENSE.txt). |
+
+La configuración usa ALSA en Linux y los backends disponibles de Windows y macOS. ASIO y JACK están desactivados en esta configuración. La distribución comercial, el inventario transitivo completo por plataforma y la licencia del código de Haskap Studio siguen pendientes de revisión. Los artefactos de CI sirven para QA.
