@@ -1,3 +1,15 @@
 # Haskap Studio
 
-Estación de trabajo de audio digital de Zaskar Startup.
+Estación de trabajo de audio digital de Zaskar Startup. Esta base inicial contiene la ventana de la aplicación y el sistema de idiomas.
+
+Requisitos de compilación: CMake 3.21, compilador con C++23 y Qt 6.5 o posterior con Widgets, LinguistTools y los catálogos de traducción de Qt. En Debian 13 se pueden instalar con `cmake g++ qt6-base-dev qt6-tools-dev qt6-translations-l10n`.
+
+```sh
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
+cmake --install build --prefix build/instalacion
+```
+
+- [Guía rápida](docs/guia-rapida.es-MX.md)
+- [Mantenimiento de traducciones](docs/internacionalizacion.md)
