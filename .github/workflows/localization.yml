@@ -19,7 +19,7 @@ jobs:
       - uses: jurplel/install-qt-action@v4
         with:
           version: '6.8.3'
-          archives: 'qtbase qttools qttranslations'
+          archives: ${{ runner.os == 'Linux' && 'qtbase qttools qttranslations icu' || 'qtbase qttools qttranslations' }}
       - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build --config Release --parallel
       - run: ctest --test-dir build -C Release --output-on-failure
