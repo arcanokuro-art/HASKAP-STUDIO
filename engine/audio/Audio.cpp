@@ -66,20 +66,26 @@ Audio renderPattern(const Pattern &pattern, int bpm, unsigned rate, int beats, i
         const double volume = channel.gain * 0.0018;
         const double left = volume * (1 - std::max(0, channel.pan) / 100.0);
         const double right = volume * (1 + std::min(0, channel.pan) / 100.0);
+        const int length = std::clamp(channel.cycleLength, 1, stepsPerBar);
         for (const auto &note : channel.notes) {
-            if (note.step < 0 || note.step >= stepsPerBar || note.length < 1 || chance(random) > channel.probability)
+            if (note.step < 0 || note.step >= length || note.length < 1)
                 continue;
-            const double swing = note.step % 2 ? pattern.swing * 0.004 : 0;
-            const auto start = std::size_t((note.step + swing) * stepFrames);
-            const auto count = std::min(audio.frames.size() - start, std::size_t(note.length * stepFrames));
             const double frequency = 440 * std::exp2((note.pitch - 69) / 12.0);
-            for (std::size_t frame = 0; frame < count; ++frame) {
-                const double seconds = double(frame) / rate;
-                const double envelope = std::min({1.0, seconds * 200, (count - frame - 1) * 100.0 / rate});
-                const double value = oscillator(channel.voice, cycle * frequency * seconds, seconds)
-                    * envelope * (note.velocity / 127.0);
-                audio.frames[start + frame].left += float(value * left);
-                audio.frames[start + frame].right += float(value * right);
+            for (int step = note.step; step < stepsPerBar; step += length) {
+                if (channel.probability < 100 && chance(random) > channel.probability)
+                    continue;
+                const double swing = step % 2 ? std::clamp(pattern.swing, 0, 100) * 0.004 : 0;
+                const auto start = std::size_t((step + swing) * stepFrames);
+                const auto count = std::min(audio.frames.size() - start,
+                                            std::size_t(std::min(note.length, length) * stepFrames));
+                for (std::size_t frame = 0; frame < count; ++frame) {
+                    const double seconds = double(frame) / rate;
+                    const double envelope = std::min({1.0, seconds * 200, (count - frame - 1) * 100.0 / rate});
+                    const double value = oscillator(channel.voice, cycle * frequency * seconds, seconds)
+                        * envelope * (note.velocity / 127.0);
+                    audio.frames[start + frame].left += float(value * left);
+                    audio.frames[start + frame].right += float(value * right);
+                }
             }
         }
     }

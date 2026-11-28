@@ -70,6 +70,17 @@ bool core()
     if (!check(std::ranges::none_of(silent.frames, [](auto frame) { return frame.left != 0; }),
                "Zero probability must produce silence"))
         return false;
+    channel.notes = {{0, 60, 1, 100}};
+    channel.probability = 100;
+    channel.cycleLength = 3;
+    const auto cycles = haskap::renderPattern(pattern, 120, 48000);
+    if (!check(std::ranges::any_of(std::span(cycles.frames).subspan(18000, 6000),
+                                  [](auto frame) { return std::abs(frame.left) > 0.01f; }),
+               "A three-step cycle must repeat at step four"))
+        return false;
+    const auto oddMeter = haskap::renderPattern(pattern, 120, 48000, 7, 8);
+    if (!check(oddMeter.frames.size() == 84000, "A 7/8 bar must render for 1.75 seconds at 120 BPM"))
+        return false;
     const auto midi = haskap::exportMidi(channel.notes, 120);
     return check(haskap::importMidi(midi) == channel.notes, "MIDI round-trip failed");
 }

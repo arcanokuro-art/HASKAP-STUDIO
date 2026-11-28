@@ -32,11 +32,21 @@ else()
     FetchContent_MakeAvailable(portaudio)
 endif()
 
-add_library(haskap_audio STATIC engine/audio/Audio.cpp engine/devices/Output.cpp composition/Midi.cpp)
+set(RTMIDI_BUILD_SHARED_LIBS OFF CACHE BOOL "")
+set(RTMIDI_BUILD_TESTING OFF CACHE BOOL "")
+set(RTMIDI_API_JACK OFF CACHE BOOL "")
+FetchContent_Declare(rtmidi
+    GIT_REPOSITORY https://github.com/thestk/rtmidi.git
+    GIT_TAG 1e5b49925aa60065db52de44c366d446a902547b)
+FetchContent_MakeAvailable(rtmidi)
+set_property(DIRECTORY "${rtmidi_SOURCE_DIR}" PROPERTY EXCLUDE_FROM_ALL TRUE)
+
+add_library(haskap_audio STATIC engine/audio/Audio.cpp engine/devices/Output.cpp
+    engine/devices/MidiInput.cpp composition/Midi.cpp)
 set_target_properties(haskap_audio PROPERTIES AUTOMOC OFF AUTOUIC OFF)
-set_target_properties(portaudio_static PROPERTIES AUTOMOC OFF AUTOUIC OFF)
+set_target_properties(portaudio_static rtmidi PROPERTIES AUTOMOC OFF AUTOUIC OFF)
 target_include_directories(haskap_audio PUBLIC . PRIVATE "${portaudio_SOURCE_DIR}/include")
-target_link_libraries(haskap_audio PRIVATE portaudio_static)
+target_link_libraries(haskap_audio PRIVATE portaudio_static rtmidi)
 
 set(haskap_window_sources
     app/MainWindow.cpp ui/SessionView.cpp ui/PatternEditor.cpp project/Project.cpp)
@@ -74,6 +84,7 @@ if(APPLE)
 endif()
 install(FILES ${haskap_catalogs} "${HASKAP_QT_SPANISH_CATALOG}" DESTINATION "${catalog_destination}")
 install(FILES "${portaudio_SOURCE_DIR}/LICENSE.txt" DESTINATION "${CMAKE_INSTALL_DOCDIR}" RENAME PortAudio-LICENSE.txt)
+install(FILES "${rtmidi_SOURCE_DIR}/LICENSE" DESTINATION "${CMAKE_INSTALL_DOCDIR}" RENAME RtMidi-LICENSE.txt)
 install(FILES docs/guia-rapida.es-MX.md THIRD_PARTY_NOTICES.md DESTINATION "${CMAKE_INSTALL_DOCDIR}")
 
 option(HASKAP_DEPLOY_QT "Incluye el entorno de ejecución de Qt en la instalación" OFF)

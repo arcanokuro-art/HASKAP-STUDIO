@@ -5,6 +5,7 @@
 #include <QHeaderView>
 #include <QHBoxLayout>
 #include <QKeySequence>
+#include <QInputDialog>
 #include <QLineEdit>
 #include <QMenu>
 #include <QMouseEvent>
@@ -148,7 +149,7 @@ PatternEditor::PatternEditor(std::vector<haskap::Pattern> &patterns, QWidget *pi
     piano_->setObjectName(QStringLiteral("pianoGrid"));
     grid->brush = [this](int row, int column) {
         if (tool_->currentIndex() == 3)
-            setPianoCell(row, column, false);
+            setPianoCell(row, column, false, velocity_->value());
     };
     piano_->setContextMenuPolicy(Qt::CustomContextMenu);
     steps_->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -170,7 +171,7 @@ PatternEditor::PatternEditor(std::vector<haskap::Pattern> &patterns, QWidget *pi
 
     connect(piano_, &QTableWidget::cellClicked, this, [this](int row, int column) {
         if (tool_->currentIndex() != 2)
-            setPianoCell(row, column, tool_->currentIndex() == 1);
+            setPianoCell(row, column, tool_->currentIndex() == 1, velocity_->value());
     });
     const auto selectionEdit = [this](bool duplicate) {
         const auto selected = piano_->selectionModel()->selectedIndexes();
@@ -203,19 +204,25 @@ PatternEditor::PatternEditor(std::vector<haskap::Pattern> &patterns, QWidget *pi
     connect(erase, &QPushButton::clicked, this, [selectionEdit] { selectionEdit(false); });
     connect(up, &QPushButton::clicked, this, [this] { transformSelection(1); });
     connect(down, &QPushButton::clicked, this, [this] { transformSelection(-1); });
-    connect(undo, &QPushButton::clicked, this, [this] { applyHistory(true); });
-    connect(redo, &QPushButton::clicked, this, [this] { applyHistory(false); });
-    connect(new QShortcut(QKeySequence::Undo, pianoHost), &QShortcut::activated, undo, &QPushButton::click);
-    connect(new QShortcut(QKeySequence::Redo, pianoHost), &QShortcut::activated, redo, &QPushButton::click);
+    connect(undo, &QPushButton::clicked, this, &PatternEditor::undo);
+    connect(redo, &QPushButton::clicked, this, &PatternEditor::redo);
     connect(new QShortcut(QKeySequence::Delete, pianoHost), &QShortcut::activated, erase, &QPushButton::click);
 
-    connect(patternsBox_, &QComboBox::currentIndexChanged, this, [this] { if (!refreshing_) refresh(); });
+    connect(patternsBox_, &QComboBox::currentIndexChanged, this, [this] {
+        if (!refreshing_) {
+            refresh();
+            emit selectionChanged();
+        }
+    });
     connect(steps_, &QTableWidget::currentCellChanged, this, [this](int row, int, int old, int) {
         if (!refreshing_ && row >= 0 && row != old)
             refresh();
     });
     connect(steps_, &QTableWidget::cellClicked, this, [this](int row, int column) {
-        auto &notes = pattern().channels.at(row).notes;
+        auto &target = pattern().channels.at(row);
+        if (column >= target.cycleLength)
+            return;
+        auto &notes = target.notes;
         remember();
         if (!std::erase_if(notes, [column](const auto &note) { return note.step == column; }))
             notes.push_back({column, 60, 1, velocity_->value()});
@@ -312,6 +319,9 @@ void PatternEditor::remember()
         undo_.pop_front();
 }
 
+void PatternEditor::undo() { applyHistory(true); }
+void PatternEditor::redo() { applyHistory(false); }
+
 void PatternEditor::applyHistory(bool undo)
 {
     auto &source = undo ? undo_ : redo_;
@@ -328,13 +338,21 @@ void PatternEditor::applyHistory(bool undo)
     emit edited();
 }
 
-void PatternEditor::setPianoCell(int row, int column, bool erase)
+void PatternEditor::enterMidiNote(int pitch, int velocity)
+{
+    const int step = std::max(0, piano_->currentColumn());
+    setPianoCell(127 - pitch, step, false, velocity);
+}
+
+void PatternEditor::setPianoCell(int row, int column, bool erase, int velocity)
 {
     auto &notes = channel().notes;
+    if (column >= channel().cycleLength && !erase)
+        return;
     const auto matches = [row, column](const auto &note) { return note.pitch == 127 - row && note.step == column; };
     const auto existing = std::ranges::find_if(notes, matches);
     const haskap::Note next{column, 127 - row,
-        std::min(length_->value(), haskap::stepsPerBar - column), velocity_->value()};
+        std::min(length_->value(), haskap::stepsPerBar - column), velocity};
     if ((erase && existing == notes.end()) || (!erase && existing != notes.end() && *existing == next))
         return;
     remember();
@@ -388,7 +406,9 @@ void PatternEditor::refresh()
             const bool on = std::ranges::any_of(source.notes, [column](const auto &note) { return note.step == column; });
             auto *cell = new QTableWidgetItem(on ? QStringLiteral("●") : QString{});
             cell->setTextAlignment(Qt::AlignCenter);
-            if (on)
+            if (column >= source.cycleLength)
+                cell->setBackground(QColor(QStringLiteral("#292e39")));
+            else if (on)
                 cell->setBackground(QColor(QStringLiteral("#536dfe")));
             steps_->setItem(row, column, cell);
         }
@@ -472,6 +492,7 @@ void PatternEditor::channelMenu(const QPoint &position)
 {
     QMenu menu(this);
     auto *duplicate = menu.addAction(tr("Duplicar canal"));
+    auto *cycle = menu.addAction(tr("Longitud del ciclo del canal…"));
     auto *up = menu.addAction(tr("Subir canal"));
     auto *down = menu.addAction(tr("Bajar canal"));
     const int underCursor = steps_->rowAt(position.y());
@@ -483,6 +504,19 @@ void PatternEditor::channelMenu(const QPoint &position)
     auto *choice = menu.exec(steps_->viewport()->mapToGlobal(position));
     if (!choice)
         return;
+    if (choice == cycle) {
+        auto &target = channels.at(row);
+        bool ok = false;
+        const auto value = QInputDialog::getInt(this, tr("Ciclo rítmico"), tr("Pasos por ciclo"),
+            target.cycleLength, 1, haskap::stepsPerBar, 1, &ok);
+        if (ok && value != target.cycleLength) {
+            remember();
+            target.cycleLength = value;
+            refresh();
+            emit edited();
+        }
+        return;
+    }
     remember();
     int target = row;
     if (choice == duplicate) {
@@ -505,9 +539,21 @@ void PatternEditor::pianoMenu(const QPoint &position)
     auto *minor = menu.addAction(tr("Insertar acorde menor"));
     auto *arpeggio = menu.addAction(tr("Insertar arpegio mayor"));
     menu.addSeparator();
+    auto *copy = menu.addAction(tr("Copiar selección"));
+    auto *cut = menu.addAction(tr("Cortar selección"));
+    auto *paste = menu.addAction(tr("Pegar notas desde este paso"));
+    auto *velocityEdit = menu.addAction(tr("Aplicar velocidad a notas seleccionadas"));
+    auto *vary = menu.addAction(tr("Humanizar velocidad de la selección"));
+    menu.addSeparator();
     auto *zoomIn = menu.addAction(tr("Acercar"));
     auto *zoomOut = menu.addAction(tr("Alejar"));
+    const auto selected = piano_->selectionModel()->selectedIndexes();
+    copy->setEnabled(!selected.empty());
+    cut->setEnabled(!selected.empty());
+    velocityEdit->setEnabled(!selected.empty());
+    vary->setEnabled(!selected.empty());
     const auto index = piano_->indexAt(position);
+    paste->setEnabled(index.isValid() && !clipboard_.empty());
     for (auto *action : {major, minor, arpeggio})
         action->setEnabled(index.isValid() && index.row() >= 7);
     auto *choice = menu.exec(piano_->viewport()->mapToGlobal(position));
@@ -521,9 +567,56 @@ void PatternEditor::pianoMenu(const QPoint &position)
         vertical->setDefaultSectionSize(std::clamp(vertical->defaultSectionSize() + delta * 4, 14, 50));
         return;
     }
-    remember();
-    const std::array chord{0, choice == minor ? 3 : 4, 7};
     auto &notes = channel().notes;
+    const auto isSelected = [this, &selected](const haskap::Note &note) {
+        return selected.contains(piano_->model()->index(127 - note.pitch, note.step));
+    };
+    if (choice == copy || choice == cut) {
+        clipboard_.clear();
+        std::ranges::copy_if(notes, std::back_inserter(clipboard_), isSelected);
+        if (clipboard_.empty())
+            return;
+        const auto start = std::ranges::min_element(clipboard_, {}, &haskap::Note::step)->step;
+        for (auto &note : clipboard_)
+            note.step -= start;
+        if (choice == cut) {
+            remember();
+            std::erase_if(notes, isSelected);
+            refresh();
+            emit edited();
+        }
+        return;
+    }
+    remember();
+    if (choice == paste) {
+        for (auto note : clipboard_) {
+            note.step += index.column();
+            if (note.step >= haskap::stepsPerBar)
+                continue;
+            note.length = std::min(note.length, haskap::stepsPerBar - note.step);
+            std::erase_if(notes, [&note](const auto &existing) {
+                return existing.pitch == note.pitch && existing.step == note.step;
+            });
+            notes.push_back(note);
+        }
+        refresh();
+        emit edited();
+        return;
+    }
+    if (choice == velocityEdit || choice == vary) {
+        constexpr std::array variation{-5, 3, 1, 6, -2, 2, -4};
+        for (auto &note : notes) {
+            if (!selected.contains(piano_->model()->index(127 - note.pitch, note.step)))
+                continue;
+            const auto offset = variation[(note.pitch + note.step) % variation.size()];
+            note.velocity = choice == velocityEdit ? velocity_->value()
+                : std::clamp(note.velocity + offset, 1, 127);
+        }
+        refresh();
+        emit edited();
+        return;
+    }
+    const std::array chord{0, choice == minor ? 3 : 4, 7};
     for (int tone = 0; tone < int(chord.size()); ++tone) {
         const int step = index.column() + (choice == arpeggio ? tone : 0);
         if (step >= haskap::stepsPerBar)

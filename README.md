@@ -8,13 +8,13 @@ Requisitos de compilación: CMake 3.21, compilador con C++23 y Qt 6.5 o posterio
 cmake -S . -B build
 cmake --build build
 ctest --test-dir build --output-on-failure
-cmake --install build --prefix build/instalacion
+cmake --install build --prefix "$PWD/build/instalacion"
 ```
 
 - [Guía rápida](docs/guia-rapida.es-MX.md)
 - [Mantenimiento de traducciones](docs/internacionalizacion.md)
 
-CMake descarga la revisión fijada de PortAudio. Usa `-DHASKAP_DEPLOY_QT=ON` para preparar un artefacto de pruebas con las bibliotecas Qt.
+CMake descarga las revisiones fijadas de PortAudio y RtMidi. Usa `-DHASKAP_DEPLOY_QT=ON` para preparar un artefacto de pruebas con las bibliotecas Qt.
 
 - [Componentes de terceros](THIRD_PARTY_NOTICES.md)
 - [Auditoría de referencias](docs/fase-0-auditoria-inicial.md)

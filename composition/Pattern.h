@@ -22,6 +22,7 @@ struct Channel {
     int gain{75};
     int pan{};
     int probability{100};
+    int cycleLength{stepsPerBar};
     bool mute{};
     bool solo{};
     std::vector<Note> notes;

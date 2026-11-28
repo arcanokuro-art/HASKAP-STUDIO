@@ -58,6 +58,8 @@ Project openProject(const QString &path)
             channel.gain = integer(row, "gain", 0, 100);
             channel.pan = integer(row, "pan", -100, 100);
             channel.probability = integer(row, "probability", 0, 100);
+            if (row.contains(QStringLiteral("cycleLength")))
+                channel.cycleLength = integer(row, "cycleLength", 1, haskap::stepsPerBar);
             channel.mute = row.value(QStringLiteral("mute")).toBool();
             channel.solo = row.value(QStringLiteral("solo")).toBool();
             const auto notes = row.value(QStringLiteral("notes")).toArray();
@@ -88,7 +90,8 @@ void saveProject(const QString &path, const Project &project)
                     {"length", note.length}, {"velocity", note.velocity}});
             channels.append(QJsonObject{{"name", QString::fromStdString(channel.name)},
                 {"voice", int(channel.voice)}, {"gain", channel.gain}, {"pan", channel.pan},
-                {"probability", channel.probability}, {"mute", channel.mute}, {"solo", channel.solo},
+                {"probability", channel.probability}, {"cycleLength", channel.cycleLength},
+                {"mute", channel.mute}, {"solo", channel.solo},
                 {"notes", notes}});
         }
         patterns.append(QJsonObject{{"swing", pattern.swing}, {"channels", channels}});

@@ -18,11 +18,15 @@ public:
     int currentPattern() const;
     int currentChannel() const;
     void reset();
+    void enterMidiNote(int pitch, int velocity);
     void replaceChannelNotes(std::vector<haskap::Note> notes);
     void retranslate();
+    void undo();
+    void redo();
 
 signals:
     void edited();
+    void selectionChanged();
 
 private:
     void remember();
@@ -32,7 +36,7 @@ private:
     void transformSelection(int semitones);
     void channelMenu(const QPoint &position);
     void pianoMenu(const QPoint &position);
-    void setPianoCell(int row, int column, bool erase);
+    void setPianoCell(int row, int column, bool erase, int velocity);
     haskap::Pattern &pattern();
     haskap::Channel &channel();
 
@@ -45,6 +49,7 @@ private:
     std::vector<haskap::Pattern> &patterns_;
     std::deque<Snapshot> undo_;
     std::deque<Snapshot> redo_;
+    std::vector<haskap::Note> clipboard_;
     QComboBox *patternsBox_{};
     QComboBox *voices_{};
     QComboBox *tool_{};

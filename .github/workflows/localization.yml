@@ -28,7 +28,7 @@ jobs:
       - name: Comprueba reproducción por ALSA
         if: runner.os == 'Linux'
         run: bash tests/alsa-output.sh build/audio-test
-      - run: cmake --install build --config Release --prefix stage
+      - run: cmake --install build --config Release --prefix "${{ github.workspace }}/stage"
       - name: Conserva los permisos del ejecutable
         if: runner.os != 'Windows'
         run: tar -czf haskap-studio.tar.gz -C stage .

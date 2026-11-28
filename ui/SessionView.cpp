@@ -76,8 +76,14 @@ SessionView::SessionView(QMainWindow &window, QMenu &fileMenu, QMenu &settingsMe
         window_.menuBar()->insertMenu(settingsMenu.menuAction(), menu);
         return menu;
     };
+    editMenu_ = addMenu(new QMenu(&window_));
+    undo_ = editMenu_->addAction(QString{});
+    redo_ = editMenu_->addAction(QString{});
+    undo_->setShortcut(QKeySequence::Undo);
+    redo_->setShortcut(QKeySequence::Redo);
     viewMenu_ = addMenu(new QMenu(&window_));
     insertMenu_ = addMenu(new QMenu(&window_));
+    tracksMenu_ = addMenu(new QMenu(&window_));
     waveAction_ = insertMenu_->addAction(QString{});
     midiIn_ = insertMenu_->addAction(QString{});
     open_ = new QAction(&window_);
@@ -89,6 +95,8 @@ SessionView::SessionView(QMainWindow &window, QMenu &fileMenu, QMenu &settingsMe
     open_->setShortcut(QKeySequence::Open);
     save_->setShortcut(QKeySequence::Save);
     scan_ = settingsMenu.addAction(QString{});
+    midiInputs_ = settingsMenu.addMenu(QString{});
+    connect(midiInputs_, &QMenu::aboutToShow, this, &SessionView::refreshMidiInputs);
     const auto dock = [this](const char *id, Qt::DockWidgetArea area, QWidget *content) {
         auto *panel = new QDockWidget(&window_);
         panel->setObjectName(QLatin1StringView(id));
@@ -104,10 +112,9 @@ SessionView::SessionView(QMainWindow &window, QMenu &fileMenu, QMenu &settingsMe
     window_.splitDockWidget(rack_, piano_, Qt::Horizontal);
     library_ = new QListWidget;
     libraryDock_ = dock("library", Qt::RightDockWidgetArea, library_);
-    tracks_ = new QLabel;
-    tracks_->setAlignment(Qt::AlignTop | Qt::AlignLeft);
-    tracks_->setWordWrap(true);
+    tracks_ = new QListWidget;
     tracksDock_ = dock("tracks", Qt::LeftDockWidgetArea, tracks_);
+    tracksMenu_->addAction(tracksDock_->toggleViewAction());
     auto *mixerHost = new QWidget;
     auto *mixerLayout = new QVBoxLayout(mixerHost);
     gain_ = spin(0, 100, project_.gain);
@@ -131,6 +138,11 @@ SessionView::SessionView(QMainWindow &window, QMenu &fileMenu, QMenu &settingsMe
     meterInfo_ = new QLabel(&window_);
     window_.statusBar()->addPermanentWidget(meterInfo_);
 
+    connect(undo_, &QAction::triggered, editor_, &PatternEditor::undo);
+    connect(redo_, &QAction::triggered, editor_, &PatternEditor::redo);
+    connect(editor_, &PatternEditor::edited, this, &SessionView::refreshTracks);
+    connect(editor_, &PatternEditor::selectionChanged, this, &SessionView::refreshTracks);
+    connect(source_, &QComboBox::currentIndexChanged, this, &SessionView::refreshTracks);
     connect(play_, &QAction::triggered, this, [this] { play(); });
     connect(tone_, &QAction::triggered, this, [this] { play(true); });
     connect(stop_, &QAction::triggered, this, [this] { output_.stop(); refreshMeter(); });
@@ -151,7 +163,15 @@ SessionView::SessionView(QMainWindow &window, QMenu &fileMenu, QMenu &settingsMe
     });
     auto *meter = new QTimer(this);
     connect(meter, &QTimer::timeout, this, &SessionView::refreshMeter);
-    meter->start(50);
+    connect(meter, &QTimer::timeout, this, [this] {
+        for (int index = 0; index < 32; ++index) {
+            const auto key = midiInput_.nextKey();
+            if (!key)
+                break;
+            editor_->enterMidiNote(key->pitch, key->velocity);
+        }
+    });
+    meter->start(30);
     retranslate();
     refreshDevices();
 }
@@ -163,7 +183,11 @@ void SessionView::retranslate()
     play_->setToolTip(tr("El patrón se actualiza al volver a reproducir"));
     stop_->setText(tr("Detener"));
     tone_->setText(tr("Tono de prueba"));
+    editMenu_->setTitle(tr("&Editar"));
+    undo_->setText(tr("Deshacer"));
+    redo_->setText(tr("Rehacer"));
     viewMenu_->setTitle(tr("&Ver"));
+    tracksMenu_->setTitle(tr("&Pistas"));
     insertMenu_->setTitle(tr("&Insertar"));
     waveAction_->setText(tr("Importar WAV…"));
     midiIn_->setText(tr("Importar MIDI al canal…"));
@@ -171,13 +195,13 @@ void SessionView::retranslate()
     open_->setText(tr("Abrir proyecto…"));
     save_->setText(tr("Guardar proyecto como…"));
     scan_->setText(tr("Listar salidas de audio"));
+    midiInputs_->setTitle(tr("Entrada MIDI por pasos"));
     rack_->setWindowTitle(tr("Channel Rack"));
     piano_->setWindowTitle(tr("Piano Roll"));
     libraryDock_->setWindowTitle(tr("Biblioteca"));
     tracksDock_->setWindowTitle(tr("Control de pistas"));
     mixer_->setWindowTitle(tr("Mezclador"));
-    tracks_->setText(tr("El control multipista se incorporará en la Fase 3."));
-    arrangement_->setText(tr("Arreglo · Vista inicial\nUsa el transporte para reproducir el patrón seleccionado o el WAV importado."));
+
     tempo_->setSuffix(tr(" BPM"));
     beats_->setPrefix(tr("Compás "));
     denominator_->setAccessibleName(tr("Denominador del compás"));
@@ -192,6 +216,7 @@ void SessionView::retranslate()
     source_->setCurrentIndex(selection);
     editor_->retranslate();
     refreshLibrary();
+    refreshTracks();
     refreshMeter();
 }
 
@@ -261,6 +286,7 @@ void SessionView::loadWave()
         project_.wave = path;
         source_->setCurrentIndex(1);
         refreshLibrary();
+        refreshTracks();
     } catch (const std::exception &) {
         message(tr("No se pudo importar el WAV. Usa audio mono o estéreo en PCM o IEEE float de 32 bits."));
     }
@@ -323,6 +349,7 @@ void SessionView::refreshProject()
     editor_->reset();
     source_->setCurrentIndex(wave_.frames.empty() ? 0 : 1);
     refreshLibrary();
+    refreshTracks();
 }
 
 void SessionView::refreshLibrary()
@@ -330,6 +357,27 @@ void SessionView::refreshLibrary()
     library_->clear();
     if (!project_.wave.isEmpty())
         library_->addItem(QFileInfo(project_.wave).fileName());
+}
+
+void SessionView::refreshTracks()
+{
+    tracks_->clear();
+    if (source_->currentIndex() == 1) {
+        const auto name = QFileInfo(project_.wave).fileName();
+        if (!name.isEmpty())
+            tracks_->addItem(name);
+        arrangement_->setText(name.isEmpty() ? tr("Arreglo · Sin audio importado")
+            : tr("Arreglo · Audio importado: %1").arg(name));
+        return;
+    }
+    const auto index = editor_->currentPattern();
+    const auto &channels = project_.patterns.at(index).channels;
+    for (std::size_t channel = 0; channel < channels.size(); ++channel) {
+        const auto &entry = channels[channel];
+        const auto name = entry.name.empty() ? tr("Canal %1").arg(channel + 1) : QString::fromStdString(entry.name);
+        tracks_->addItem(entry.mute ? tr("%1 · Silenciado").arg(name) : name);
+    }
+    arrangement_->setText(tr("Arreglo · Patrón %1 en bucle").arg(index + 1));
 }
 
 void SessionView::refreshMeter()
@@ -341,4 +389,31 @@ void SessionView::refreshMeter()
     const auto rate = index >= 0 && index < int(devices_.size()) ? devices_[index].rate : 0;
     meterInfo_->setText(tr("%1 Hz · Bloques perdidos: %2 · %3")
         .arg(rate).arg(output_.xruns()).arg(active ? tr("Reproduciendo") : tr("Detenido")));
+}
+
+void SessionView::refreshMidiInputs()
+{
+    midiInputs_->clear();
+    auto *off = midiInputs_->addAction(tr("Desconectar entrada MIDI"));
+    off->setEnabled(midiPort_ >= 0);
+    connect(off, &QAction::triggered, this, [this] {
+        midiInput_.close();
+        midiPort_ = -1;
+    });
+    const auto ports = midiInput_.ports();
+    if (ports.empty()) {
+        midiInputs_->addAction(tr("Sin entradas MIDI disponibles"))->setEnabled(false);
+        return;
+    }
+    for (unsigned index = 0; index < ports.size(); ++index) {
+        const auto &name = ports[index];
+        auto *action = midiInputs_->addAction(QString::fromUtf8(name.data(), qsizetype(name.size())));
+        action->setCheckable(true);
+        action->setChecked(int(index) == midiPort_);
+        connect(action, &QAction::triggered, this, [this, index] {
+            midiPort_ = midiInput_.open(index) ? int(index) : -1;
+            if (midiPort_ < 0)
+                message(tr("No se pudo abrir la entrada MIDI."));
+        });
+    }
 }

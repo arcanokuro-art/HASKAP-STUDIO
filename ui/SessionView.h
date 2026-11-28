@@ -1,6 +1,7 @@
 #pragma once
 
 #include "engine/devices/Output.h"
+#include "engine/devices/MidiInput.h"
 #include "project/Project.h"
 
 #include <QObject>
@@ -32,7 +33,9 @@ private:
     void refreshDevices();
     void refreshProject();
     void refreshLibrary();
+    void refreshTracks();
     void refreshMeter();
+    void refreshMidiInputs();
     void message(const QString &text);
     QString selectFile(const QString &caption, const QString &filter, bool save) const;
 
@@ -40,8 +43,13 @@ private:
     Project project_;
     haskap::Audio wave_;
     haskap::Output output_;
+    haskap::MidiInput midiInput_;
+    int midiPort_{-1};
     std::vector<haskap::Device> devices_;
     QToolBar *transport_{};
+    QMenu *midiInputs_{};
+    QMenu *editMenu_{};
+    QMenu *tracksMenu_{};
     QMenu *viewMenu_{};
     QMenu *insertMenu_{};
     QAction *play_{};
@@ -52,6 +60,8 @@ private:
     QAction *save_{};
     QAction *midiIn_{};
     QAction *midiOut_{};
+    QAction *undo_{};
+    QAction *redo_{};
     QAction *scan_{};
     QDockWidget *rack_{};
     QDockWidget *piano_{};
@@ -68,7 +78,7 @@ private:
     QProgressBar *position_{};
     QListWidget *library_{};
     QLabel *arrangement_{};
-    QLabel *tracks_{};
+    QListWidget *tracks_{};
     QLabel *meterInfo_{};
     PatternEditor *editor_{};
 };
