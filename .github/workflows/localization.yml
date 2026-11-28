@@ -1,4 +1,4 @@
-name: Compilación y prueba de idiomas
+name: Compilación y pruebas de Foundation
 
 on:
   push:
@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 jobs:
-  localization:
+  foundation:
     strategy:
       fail-fast: false
       matrix:
@@ -20,11 +20,39 @@ jobs:
         with:
           version: '6.8.3'
           archives: ${{ runner.os == 'Linux' && 'qtbase qttools qttranslations icu' || 'qtbase qttools qttranslations' }}
-      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DHASKAP_DEPLOY_QT=ON
       - run: cmake --build build --config Release --parallel
       - run: ctest --test-dir build -C Release --output-on-failure
-      - run: cmake --install build --config Release --prefix stage
+      - name: Comprueba reproducción por ALSA
+        if: runner.os == 'Linux'
+        run: bash tests/alsa-output.sh build/audio-test
+      - run: cmake --install build --config Release --prefix "${{ github.workspace }}/stage"
+      - name: Obtiene los avisos de Qt Base 6.8.3
+        uses: actions/checkout@v4
+        with:
+          repository: qt/qtbase
+          ref: c07c2d5a527a644d36e7853d55132ae38921682f
+          sparse-checkout: LICENSES
+          path: qt-notices/qtbase
+      - name: Obtiene los avisos de Qt Translations 6.8.3
+        uses: actions/checkout@v4
+        with:
+          repository: qt/qttranslations
+          ref: abe01d7de31d311db8bc485d4e7e8d0c30493425
+          sparse-checkout: LICENSES
+          path: qt-notices/qttranslations
+      - name: Agrega avisos al artefacto
+        shell: bash
+        run: |
+          mkdir -p stage/share/doc/HaskapStudio/qtbase stage/share/doc/HaskapStudio/qttranslations
+          cp -R qt-notices/qtbase/LICENSES/. stage/share/doc/HaskapStudio/qtbase/
+          cp -R qt-notices/qttranslations/LICENSES/. stage/share/doc/HaskapStudio/qttranslations/
+      - name: Conserva los permisos del ejecutable
+        if: runner.os != 'Windows'
+        run: tar -czf haskap-studio.tar.gz -C stage .
       - uses: actions/upload-artifact@v4
         with:
           name: haskap-studio-${{ matrix.platform }}
-          path: stage/
+          path: ${{ runner.os == 'Windows' && 'stage/' || 'haskap-studio.tar.gz' }}

@@ -1,0 +1,83 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "haskap-studio",
+      "name": "Haskap Studio",
+      "version": "0.1.0",
+      "description": "Inventario de dependencias directas con versión fijada en Foundation."
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "qtbase",
+      "name": "Qt Base",
+      "version": "6.8.3",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/qt/qtbase/tree/c07c2d5a527a644d36e7853d55132ae38921682f"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "qttranslations",
+      "name": "Qt Translations",
+      "version": "6.8.3",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/qt/qttranslations/tree/abe01d7de31d311db8bc485d4e7e8d0c30493425"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "portaudio",
+      "name": "PortAudio",
+      "version": "19.7.0",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/PortAudio/portaudio/tree/147dd722548358763a8b649b3e4b41dfffbcfbb6"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "rtmidi",
+      "name": "RtMidi",
+      "version": "6.0.0",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/thestk/rtmidi/tree/1e5b49925aa60065db52de44c366d446a902547b"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "haskap-studio",
+      "dependsOn": [
+        "qtbase",
+        "qttranslations",
+        "portaudio",
+        "rtmidi"
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "incomplete",
+      "assemblies": [
+        "haskap-studio"
+      ]
+    }
+  ]
+}
