@@ -1,0 +1,30 @@
+name: Compilación y prueba de idiomas
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  localization:
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [ubuntu-24.04, windows-2022, macos-15]
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          archives: ${{ runner.os == 'Linux' && 'qtbase qttools qttranslations icu' || 'qtbase qttools qttranslations' }}
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --config Release --parallel
+      - run: ctest --test-dir build -C Release --output-on-failure
+      - run: cmake --install build --config Release --prefix stage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: haskap-studio-${{ matrix.platform }}
+          path: stage/
