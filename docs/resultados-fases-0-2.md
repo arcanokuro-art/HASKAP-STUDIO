@@ -26,7 +26,7 @@ En el prototipo propio se midió el tiempo de render de un patrón completo de d
 | 8 | 9.114 ms | 9.916 ms |
 | 32 | 38.650 ms | 53.781 ms |
 
-Estos tiempos incluyen síntesis y asignación del búfer en el hilo de preparación. La salida se valida de forma independiente con `bash tests/alsa-output.sh build/audio-test`. Esta prueba capturó 357120 bytes de PCM mediante PortAudio y ALSA en un dispositivo virtual. Quedan pendientes un ensayo equivalente de Tracktion y la comparación con el mismo DSP, la revisión de licencias transitivas archivo por archivo y las pruebas físicas de latencia y estabilidad en los tres sistemas operativos.
+Estos tiempos incluyen síntesis y asignación del búfer en el hilo de preparación. La salida se valida de forma independiente con `bash tests/alsa-output.sh build/audio-test`. Esta prueba capturó 357120 bytes de PCM mediante PortAudio y ALSA en un dispositivo virtual. Quedan pendientes la comparación de los tres motores con el mismo DSP, la revisión de licencias transitivas archivo por archivo y las pruebas físicas de latencia y estabilidad en los tres sistemas operativos.
 
 ### Sondas de referencia
 
@@ -44,8 +44,10 @@ El pico RSS observado mediante `/proc/<pid>/status` fue 3620 KiB para la sonda H
 
 - SoundCraft, commit `ab682bf54e63`. Con Rust 1.95.0 se ejecutó `cargo test --locked -p soundcraft-dsp --lib`: 50 pruebas aprobadas, incluidas precisión de eventos del sampler, ADSR, paneo, true peak y resampling.
 - Lemon Studio, commit `0aa419ce8815`. Con Rust 1.95.0 y el directorio de encabezados de GCC indicado a bindgen, se ejecutó `cargo test --locked -p os-dsp --lib`: 53 pruebas aprobadas. Cubren paneo, filtros, afinación, estiramiento y remuestreo.
-- Tracktion Engine, commit `691df2a80294`, con su submódulo JUCE `7ff644f65d7d`. Se revisó el target `Benchmarks` y el flujo que lo ejecuta en CI. La primera configuración local se detuvo al compilar `juceaide` por falta de encabezados FreeType y otras dependencias de desarrollo de Linux.
+- Tracktion Engine, commit `691df2a80294`, con su submódulo JUCE `7ff644f65d7d`. Se compiló y ejecutó el target `Benchmarks` en Release. Terminó con código 0, 225 casos completados y 37 mediciones de procesamiento. Para compilar en este entorno se prepararon las dependencias de Linux fuera del sistema, se usó un solo proceso y se conservaron como advertencias los diagnósticos de ALSA en la unidad de dispositivos de JUCE. Se omitieron las credenciales de publicación, por lo que los resultados permanecieron locales.
 - [Manual oficial de REAPER 7.86](https://dlx.reaper.fm/userguide/ReaperUserGuide786c.pdf), secciones 2.23, 2.27 y 12.7. Se verificaron la matriz de rutas, el acoplamiento de paneles y el administrador de pistas. El acoplamiento inspiró el uso de docks nativos de Qt.
+
+En el benchmark oficial RackMixBus de Tracktion, el grafo de 1062 nodos reportó 1.7 MB. A 96 kHz, con bloques de 128 tramas y 15000 bloques, un caso monohilo promedió 105 µs por bloque y el caso multihilo `lock-free, realTime` promedió 163 µs. La duración del audio simulado fue de 20 segundos. Los tiempos de Tracktion corresponden a un grafo de mezcla con plugins y no se usan para comparar directamente su costo con el de los sintetizadores de las sondas Haskap y SoundCraft.
 
 ### Correspondencias funcionales
 
@@ -73,4 +75,4 @@ El editor usa 16 divisiones por compás. Se prepara un búfer al iniciar la repr
 
 - `audio-core` comprueba WAV válido y truncado, conversión de frecuencia, paneo, probabilidad por canal y nota, desplazamiento temporal, compás e intercambio MIDI.
 - `localization` verifica el primer inicio es-MX, el cambio de idioma, la persistencia, edición compartida entre paneles, guardado y reapertura y deshacer/rehacer.
-- [GitHub Actions #15](https://github.com/arcanokuro-art/HASKAP-STUDIO/actions/runs/46160291980) compiló, probó y preparó artefactos de Windows, Ubuntu y macOS. La prueba adicional de Ubuntu utiliza la salida virtual ALSA. Se descargó y abrió el paquete Linux en Xvfb con las bibliotecas Qt del propio paquete. La importación de un WAV PCM mono de 32 kHz seguida de Reproducir produjo 180480 bytes PCM en la salida virtual. Al repetir con el volumen maestro al 0 %, el archivo capturado quedó en silencio. Las pruebas de audio y MIDI en hardware físico y las compilaciones ARM64 adicionales requieren infraestructura de prueba específica.
+- [GitHub Actions #17](https://github.com/arcanokuro-art/HASKAP-STUDIO/actions/runs/46161518959) compiló, probó y preparó artefactos de Windows, Ubuntu y macOS. La prueba adicional de Ubuntu utiliza la salida virtual ALSA. Se descargó y abrió el paquete Linux en Xvfb con las bibliotecas Qt del propio paquete. La importación de un WAV PCM mono de 32 kHz seguida de Reproducir produjo 180480 bytes PCM en la salida virtual. Al repetir con el volumen maestro al 0 %, el archivo capturado quedó en silencio. Las pruebas de audio y MIDI en hardware físico y las compilaciones ARM64 adicionales requieren infraestructura de prueba específica.
