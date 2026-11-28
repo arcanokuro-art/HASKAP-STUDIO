@@ -7,6 +7,7 @@
 #include <QLocale>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QPalette>
 #include <QStatusBar>
 
 namespace {
@@ -27,10 +28,23 @@ MainWindow::MainWindow(Localization &localization)
 {
     setWindowTitle(studioName);
     resize(1420, 840);
+    auto colors = palette();
+    colors.setColor(QPalette::Window, QColor(QStringLiteral("#181c25")));
+    colors.setColor(QPalette::Base, QColor(QStringLiteral("#181c25")));
+    colors.setColor(QPalette::AlternateBase, QColor(QStringLiteral("#292e39")));
+    colors.setColor(QPalette::Button, QColor(QStringLiteral("#292e39")));
+    colors.setColor(QPalette::ButtonText, Qt::white);
+    colors.setColor(QPalette::Text, Qt::white);
+    colors.setColor(QPalette::WindowText, Qt::white);
+    colors.setColor(QPalette::Highlight, QColor(QStringLiteral("#536dfe")));
+    setPalette(colors);
     setStyleSheet(QStringLiteral("QMainWindow, QDockWidget { background: #090D16; color: white; }"
         "QDockWidget > QWidget, QToolBar, QMenuBar, QMenu, QStatusBar { background: #181C25; color: white; }"
         "QLabel { color: white; } QTableView, QListWidget { background: #181C25; color: white; gridline-color: #292E39; }"
         "QHeaderView::section { background: #292E39; color: white; padding: 3px; border: 0; }"
+        "QPushButton, QLineEdit, QComboBox, QSpinBox { background: #292E39; color: white; }"
+        "QProgressBar { background: #292E39; color: white; border: 0; }"
+        "QProgressBar::chunk { background: #22C55E; }"
         "QToolButton { color: white; } QToolButton:hover, QMenu::item:selected { background: #536DFE; }"));
     quitAction_->setMenuRole(QAction::QuitRole);
     aboutAction_->setMenuRole(QAction::AboutRole);

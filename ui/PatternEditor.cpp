@@ -121,13 +121,17 @@ PatternEditor::PatternEditor(std::vector<haskap::Pattern> &patterns, QWidget *pi
     channelControls->addWidget(name_, 1);
     voices_ = new QComboBox;
     channelControls->addWidget(voices_);
+    name_->setMinimumWidth(120);
+    auto *channelMix = new QHBoxLayout;
+    rack->addLayout(channelMix);
+    channelMix->addStretch();
     gain_ = number(0, 100);
     pan_ = number(-100, 100);
     probability_ = number(0, 100);
     mute_ = new QCheckBox;
     solo_ = new QCheckBox;
     for (QWidget *widget : std::initializer_list<QWidget *>{gain_, pan_, probability_, mute_, solo_})
-        channelControls->addWidget(widget);
+        channelMix->addWidget(widget);
 
     auto *pianoLayout = new QVBoxLayout(pianoHost);
     auto *pianoControls = new QHBoxLayout;
@@ -138,12 +142,14 @@ PatternEditor::PatternEditor(std::vector<haskap::Pattern> &patterns, QWidget *pi
     pianoControls->addWidget(tool_);
     pianoControls->addWidget(velocity_);
     pianoControls->addWidget(length_);
-    auto *down = button(pianoControls, "down");
-    auto *up = button(pianoControls, "up");
-    auto *copy = button(pianoControls, "duplicateNotes");
-    auto *erase = button(pianoControls, "deleteNotes");
-    auto *undo = button(pianoControls, "undo");
-    auto *redo = button(pianoControls, "redo");
+    auto *pianoEdits = new QHBoxLayout;
+    pianoLayout->addLayout(pianoEdits);
+    auto *down = button(pianoEdits, "down");
+    auto *up = button(pianoEdits, "up");
+    auto *copy = button(pianoEdits, "duplicateNotes");
+    auto *erase = button(pianoEdits, "deleteNotes");
+    auto *undo = button(pianoEdits, "undo");
+    auto *redo = button(pianoEdits, "redo");
     auto *grid = new PianoGrid(128, haskap::stepsPerBar);
     piano_ = grid;
     piano_->setObjectName(QStringLiteral("pianoGrid"));
@@ -429,9 +435,21 @@ void PatternEditor::refresh()
 void PatternEditor::refreshPiano()
 {
     piano_->clearSelection();
-    for (int row = 0; row < piano_->rowCount(); ++row)
-        for (int column = 0; column < piano_->columnCount(); ++column)
+    constexpr std::array major{0, 2, 4, 5, 7, 9, 11};
+    constexpr std::array minor{0, 2, 3, 5, 7, 8, 10};
+    for (int row = 0; row < piano_->rowCount(); ++row) {
+        const int degree = (127 - row) % 12;
+        const auto &scale = scaleGuide_ == 1 ? major : minor;
+        const bool highlight = scaleGuide_ != 0 && std::ranges::find(scale, degree) != scale.end();
+        for (int column = 0; column < piano_->columnCount(); ++column) {
             delete piano_->takeItem(row, column);
+            if (highlight) {
+                auto *cell = new QTableWidgetItem;
+                cell->setBackground(QColor(QStringLiteral("#24283a")));
+                piano_->setItem(row, column, cell);
+            }
+        }
+    }
     const auto &channels = pattern().channels;
     const auto paint = [this](const haskap::Note &note, bool current) {
         for (int offset = 0; offset < note.length && note.step + offset < haskap::stepsPerBar; ++offset) {
@@ -544,6 +562,17 @@ void PatternEditor::pianoMenu(const QPoint &position)
     auto *paste = menu.addAction(tr("Pegar notas desde este paso"));
     auto *velocityEdit = menu.addAction(tr("Aplicar velocidad a notas seleccionadas"));
     auto *vary = menu.addAction(tr("Humanizar velocidad de la selección"));
+    auto *duration = menu.addAction(tr("Aplicar duración a notas seleccionadas"));
+    auto *quantize = menu.addAction(tr("Cuantizar selección a corcheas"));
+    auto *scales = menu.addMenu(tr("Guía de escala"));
+    auto *chromatic = scales->addAction(tr("Cromática"));
+    auto *cMajor = scales->addAction(tr("Do mayor"));
+    auto *cMinor = scales->addAction(tr("Do menor"));
+    const std::array scaleActions{chromatic, cMajor, cMinor};
+    for (int scale = 0; scale < int(scaleActions.size()); ++scale) {
+        scaleActions[scale]->setCheckable(true);
+        scaleActions[scale]->setChecked(scale == scaleGuide_);
+    }
     menu.addSeparator();
     auto *zoomIn = menu.addAction(tr("Acercar"));
     auto *zoomOut = menu.addAction(tr("Alejar"));
@@ -552,6 +581,8 @@ void PatternEditor::pianoMenu(const QPoint &position)
     cut->setEnabled(!selected.empty());
     velocityEdit->setEnabled(!selected.empty());
     vary->setEnabled(!selected.empty());
+    duration->setEnabled(!selected.empty());
+    quantize->setEnabled(!selected.empty());
     const auto index = piano_->indexAt(position);
     paste->setEnabled(index.isValid() && !clipboard_.empty());
     for (auto *action : {major, minor, arpeggio})
@@ -559,6 +590,12 @@ void PatternEditor::pianoMenu(const QPoint &position)
     auto *choice = menu.exec(piano_->viewport()->mapToGlobal(position));
     if (!choice)
         return;
+    const auto scale = std::ranges::find(scaleActions, choice);
+    if (scale != scaleActions.end()) {
+        scaleGuide_ = int(scale - scaleActions.begin());
+        refreshPiano();
+        return;
+    }
     if (choice == zoomIn || choice == zoomOut) {
         const int delta = choice == zoomIn ? 1 : -1;
         auto *horizontal = piano_->horizontalHeader();
@@ -603,14 +640,34 @@ void PatternEditor::pianoMenu(const QPoint &position)
         emit edited();
         return;
     }
-    if (choice == velocityEdit || choice == vary) {
+    if (choice == quantize) {
+        auto originals = notes;
+        std::erase_if(notes, isSelected);
+        for (auto note : originals) {
+            if (!isSelected(note))
+                continue;
+            note.step = std::min((note.step + 1) / 2 * 2, haskap::stepsPerBar - 2);
+            note.length = std::min(note.length, haskap::stepsPerBar - note.step);
+            std::erase_if(notes, [&note](const auto &existing) {
+                return existing.pitch == note.pitch && existing.step == note.step;
+            });
+            notes.push_back(note);
+        }
+        refresh();
+        emit edited();
+        return;
+    }
+    if (choice == velocityEdit || choice == vary || choice == duration) {
         constexpr std::array variation{-5, 3, 1, 6, -2, 2, -4};
         for (auto &note : notes) {
             if (!selected.contains(piano_->model()->index(127 - note.pitch, note.step)))
                 continue;
             const auto offset = variation[(note.pitch + note.step) % variation.size()];
-            note.velocity = choice == velocityEdit ? velocity_->value()
-                : std::clamp(note.velocity + offset, 1, 127);
+            if (choice == duration)
+                note.length = std::min(length_->value(), haskap::stepsPerBar - note.step);
+            else
+                note.velocity = choice == velocityEdit ? velocity_->value()
+                    : std::clamp(note.velocity + offset, 1, 127);
         }
         refresh();
         emit edited();

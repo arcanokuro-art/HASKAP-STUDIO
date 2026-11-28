@@ -18,6 +18,7 @@ class QListWidget;
 class QPushButton;
 class QAction;
 class PatternEditor;
+class ArrangementPreview;
 
 class SessionView final : public QObject {
     Q_OBJECT
@@ -75,7 +76,7 @@ private:
     QComboBox *denominator_{};
     QSpinBox *gain_{};
     QProgressBar *peak_{};
-    QProgressBar *position_{};
+    ArrangementPreview *preview_{};
     QListWidget *library_{};
     QLabel *arrangement_{};
     QListWidget *tracks_{};

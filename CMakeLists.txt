@@ -49,7 +49,7 @@ target_include_directories(haskap_audio PUBLIC . PRIVATE "${portaudio_SOURCE_DIR
 target_link_libraries(haskap_audio PRIVATE portaudio_static rtmidi)
 
 set(haskap_window_sources
-    app/MainWindow.cpp ui/SessionView.cpp ui/PatternEditor.cpp project/Project.cpp)
+    app/MainWindow.cpp ui/SessionView.cpp ui/PatternEditor.cpp ui/ArrangementPreview.cpp project/Project.cpp)
 qt_add_executable(haskap-studio WIN32 MACOSX_BUNDLE app/main.cpp ${haskap_window_sources})
 target_link_libraries(haskap-studio PRIVATE haskap_localization haskap_audio)
 

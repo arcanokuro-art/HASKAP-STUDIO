@@ -1,6 +1,7 @@
 #include "SessionView.h"
 
 #include "PatternEditor.h"
+#include "ArrangementPreview.h"
 #include "composition/Midi.h"
 
 #include <QAction>
@@ -129,11 +130,8 @@ SessionView::SessionView(QMainWindow &window, QMenu &fileMenu, QMenu &settingsMe
     auto *arrangementHost = new QWidget(&window_);
     auto *arrangementLayout = new QVBoxLayout(arrangementHost);
     arrangementLayout->addWidget(arrangement_);
-    position_ = new QProgressBar;
-    position_->setRange(0, 1000);
-    position_->setTextVisible(false);
-    arrangementLayout->addWidget(position_);
-    arrangementLayout->addStretch();
+    preview_ = new ArrangementPreview;
+    arrangementLayout->addWidget(preview_, 1);
     window_.setCentralWidget(arrangementHost);
     meterInfo_ = new QLabel(&window_);
     window_.statusBar()->addPermanentWidget(meterInfo_);
@@ -363,6 +361,7 @@ void SessionView::refreshTracks()
 {
     tracks_->clear();
     if (source_->currentIndex() == 1) {
+        preview_->showAudio(wave_);
         const auto name = QFileInfo(project_.wave).fileName();
         if (!name.isEmpty())
             tracks_->addItem(name);
@@ -371,7 +370,9 @@ void SessionView::refreshTracks()
         return;
     }
     const auto index = editor_->currentPattern();
-    const auto &channels = project_.patterns.at(index).channels;
+    const auto &pattern = project_.patterns.at(index);
+    preview_->showPattern(pattern);
+    const auto &channels = pattern.channels;
     for (std::size_t channel = 0; channel < channels.size(); ++channel) {
         const auto &entry = channels[channel];
         const auto name = entry.name.empty() ? tr("Canal %1").arg(channel + 1) : QString::fromStdString(entry.name);
@@ -384,7 +385,7 @@ void SessionView::refreshMeter()
 {
     const bool active = output_.active();
     peak_->setValue(active ? int(output_.peak() * 1000) : 0);
-    position_->setValue(int(output_.position() * 1000));
+    preview_->setPosition(output_.position());
     const auto index = device_->currentIndex();
     const auto rate = index >= 0 && index < int(devices_.size()) ? devices_[index].rate : 0;
     meterInfo_->setText(tr("%1 Hz · Bloques perdidos: %2 · %3")

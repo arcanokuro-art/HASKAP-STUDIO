@@ -64,5 +64,6 @@ private:
     QCheckBox *solo_{};
     QTableWidget *steps_{};
     QTableWidget *piano_{};
+    int scaleGuide_{};
     bool refreshing_{};
 };
