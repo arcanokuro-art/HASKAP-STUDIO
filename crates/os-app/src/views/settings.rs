@@ -1135,7 +1135,9 @@ pub fn paint(ui: &mut Ui, s: &State) {
         };
         let lh = ui.c.line_height(font);
         let ty = if lemon { tr.cy() - 2.0 } else { tr.cy() };
-        ui.c.text(font, tr.x + 10.0, (ty - lh / 2.0).round(), col, crate::locale::tr(label));
+        let label = crate::locale::tr(label);
+        let label_x = tr.cx() - ui.c.text_width(font, label) / 2.0;
+        ui.c.text(font, label_x.round(), (ty - lh / 2.0).round(), col, label);
     }
     ui.c.fill_rect(Rect::new(r.x + 1.0, r.y + TABS_B, r.w - 2.0, 1.0), t.s(0x1c1e21));
     // Page.
@@ -1517,6 +1519,7 @@ fn paint_row_at(ui: &mut Ui, s: &State, group: &'static str, row: &Row, g: Rect,
             let v = match crate::prefs::find_combo(label) {
                 Some(c) if c.key == crate::prefs::UI_LANGUAGE.key => crate::locale::name(crate::prefs::index(c)),
                 Some(c) => crate::locale::tr(crate::prefs::choice(c)),
+                None if *label == ANIMATIONS => crate::locale::tr(v),
                 None => v,
             };
             let b = Rect::new(x0, y + 3.0, *w, 21.0);
