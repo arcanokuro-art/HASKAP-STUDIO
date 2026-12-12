@@ -20,7 +20,7 @@ use std::rc::Rc;
 use cache::{Fx, Lru};
 pub use os_theme::Color;
 pub use glyph::{path_data, Glyph};
-pub use text::{font_count, Face, Font};
+pub use text::{font_count, set_text_locale, Face, Font};
 use tiny_skia::{FillRule, LineCap, Paint, PathBuilder, Pixmap, PremultipliedColorU8, Stroke, Transform};
 
 /// An axis-aligned rectangle in logical pixels.

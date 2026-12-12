@@ -33,6 +33,15 @@ pub fn font_count() -> usize {
 /// The UI face, embedded so every machine renders the same glyphs.
 pub static CUPRUM: &[u8] = include_bytes!("../fonts/Cuprum/Cuprum.ttf");
 
+/// Prefer regional glyph shapes for Chinese, Japanese and Korean UI text.
+pub fn set_text_locale(locale: &str) {
+    portable::set_catalog_font(match locale {
+        "ja-JP" => 1,
+        "ko-KR" => 2,
+        _ => 0,
+    });
+}
+
 /// Which typeface a `Font` uses.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Face {
@@ -126,8 +135,17 @@ impl TextEngine {
         })
     }
 
+    /// Use bundled glyphs for the CJK catalog on systems without those fonts.
+    fn catalog_font(s: &str) -> bool {
+        let wide = s.chars().filter(|&c| portable::catalog_char(c));
+        wide.clone().next().is_some() && wide.into_iter().all(|c| portable::catalog_face(c).is_some())
+    }
+
     /// (width, cell height) of `s` in device pixels.
     pub fn extent(&mut self, f: Font, scale: f32, s: &str) -> (i32, i32) {
+        if Self::catalog_font(s) {
+            return self.portable.extent(f, scale, s);
+        }
         #[cfg(windows)]
         if let Some(g) = &mut self.gdi {
             return g.extent(f, scale, s);
@@ -158,6 +176,9 @@ impl TextEngine {
     pub fn draw(&mut self, pix: &mut Pixmap, clip: ClipPx, f: Font, scale: f32, x: i32, y: i32, c: Color, s: &str, vertical: bool) {
         if s.is_empty() || c.a == 0 {
             return;
+        }
+        if Self::catalog_font(s) {
+            return self.portable.draw(pix, clip, f, scale, x, y, c, s, vertical);
         }
         #[cfg(windows)]
         if let Some(g) = &mut self.gdi {
@@ -762,13 +783,40 @@ mod portable {
         advance: f32,
     }
 
+    const CATALOG_FONTS: [&[u8]; 3] = [
+        include_bytes!("../fonts/NotoUI/SC.ttf"),
+        include_bytes!("../fonts/NotoUI/JP.ttf"),
+        include_bytes!("../fonts/NotoUI/KR.ttf"),
+    ];
+
+    pub(super) fn catalog_char(c: char) -> bool {
+        matches!(c, '\u{2e80}'..='\u{9fff}' | '\u{ac00}'..='\u{d7af}' | '\u{ff00}'..='\u{ffef}')
+    }
+
+    std::thread_local! {
+        static CATALOG_FONT: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    }
+
+    pub(super) fn set_catalog_font(index: usize) {
+        CATALOG_FONT.set(index);
+    }
+
+    pub(super) fn catalog_face(c: char) -> Option<&'static fontdue::Font> {
+        static FONTS: std::sync::OnceLock<[fontdue::Font; 3]> = std::sync::OnceLock::new();
+        let fonts = FONTS.get_or_init(|| CATALOG_FONTS.map(|data| {
+            fontdue::Font::from_bytes(data, fontdue::FontSettings::default()).expect("bundled Noto font")
+        }));
+        let preferred = CATALOG_FONT.get();
+        std::iter::once(&fonts[preferred]).chain(fonts).find(|font| font.lookup_glyph_index(c) != 0)
+    }
+
     pub struct Fd {
         font: fontdue::Font,
         /// Cuprum's win ascent / descent (em).
         ui: Vm,
         /// Cuprum's average character width (em), the reference for `Font::width`.
         avg: f32,
-        cache: HashMap<(char, u32, u32, bool, bool), Glyph>,
+        cache: HashMap<(char, u32, u32, bool, bool, usize), Glyph>,
     }
 
     /// (win ascent, win descent, average char width) in em from a TrueType font's OS/2 table.
@@ -827,10 +875,15 @@ mod portable {
 
         fn glyph(&mut self, c: char, f: Font, scale: f32) -> &Glyph {
             let (px, k) = (Self::px(f, scale), self.squeeze(f, scale));
-            let key = (c, px.to_bits(), k.to_bits(), f.bold, f.italic);
+            let key = (c, px.to_bits(), k.to_bits(), f.bold, f.italic, CATALOG_FONT.get());
             let font = &self.font;
             self.cache.entry(key).or_insert_with(|| {
-                let (m, cov) = font.rasterize(c, px);
+                let face = if catalog_char(c) {
+                    catalog_face(c).unwrap_or(font)
+                } else {
+                    font
+                };
+                let (m, cov) = face.rasterize(c, px);
                 // Condense.
                 let (mut w, h) = (m.width, m.height);
                 let mut cov = cov;

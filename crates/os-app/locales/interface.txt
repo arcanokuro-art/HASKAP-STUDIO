@@ -1,0 +1,152 @@
+Language|Idioma|언어|语言|言語|Langue
+Settings|Configuración|설정|设置|設定|Paramètres
+General|General|일반|常规|一般|Général
+System / miscellaneous|Sistema y opciones generales|시스템 및 기타|系统及其他|システムとその他|Système et divers
+Audio|Audio|오디오|音频|オーディオ|Audio
+Recording|Grabación|녹음|录音|録音|Enregistrement
+File|Archivo|파일|文件|ファイル|Fichier
+Plugins|Plugins|플러그인|插件|プラグイン|Plug-ins
+Theme|Tema|테마|主题|テーマ|Thème
+Project|Proyecto|프로젝트|工程|プロジェクト|Projet
+Info|Información|정보|信息|情報|Infos
+Debug|Depuración|디버그|调试|デバッグ|Débogage
+About|Acerca de|정보|关于|バージョン情報|À propos
+FILE|ARCHIVO|파일|文件|ファイル|FICHIER
+EDIT|EDICIÓN|편집|编辑|編集|ÉDITION
+ADD|AÑADIR|추가|添加|追加|AJOUTER
+PATTERNS|PATRONES|패턴|乐段|パターン|MOTIFS
+VIEW|VISTA|보기|视图|表示|AFFICHAGE
+OPTIONS|OPCIONES|옵션|选项|設定|OPTIONS
+TOOLS|HERRAMIENTAS|도구|工具|ツール|OUTILS
+HELP|AYUDA|도움말|帮助|ヘルプ|AIDE
+New|Nuevo|새로 만들기|新建|新規|Nouveau
+New from template|Nuevo desde plantilla|템플릿에서 만들기|从模板新建|テンプレートから作成|Nouveau depuis un modèle
+Open|Abrir|열기|打开|開く|Ouvrir
+Save|Guardar|저장|保存|保存|Enregistrer
+Save as|Guardar como|다른 이름으로 저장|另存为|名前を付けて保存|Enregistrer sous
+Save new version|Guardar nueva versión|새 버전 저장|保存新版本|新しいバージョンを保存|Enregistrer une nouvelle version
+Import|Importar|가져오기|导入|インポート|Importer
+Export|Exportar|내보내기|导出|エクスポート|Exporter
+Exit|Salir|종료|退出|終了|Quitter
+Undo|Deshacer|실행 취소|撤销|元に戻す|Annuler
+Redo|Rehacer|다시 실행|重做|やり直す|Rétablir
+Cut|Cortar|잘라내기|剪切|切り取り|Couper
+Copy|Copiar|복사|复制|コピー|Copier
+Paste|Pegar|붙여넣기|粘贴|貼り付け|Coller
+Delete|Eliminar|삭제|删除|削除|Supprimer
+Select all|Seleccionar todo|모두 선택|全选|すべて選択|Tout sélectionner
+Playlist|Lista de reproducción|재생 목록|播放列表|プレイリスト|Liste de lecture
+Piano roll|Editor de piano|피아노 롤|钢琴卷帘|ピアノロール|Piano roll
+Mixer|Mezclador|믹서|混音器|ミキサー|Mixeur
+Channel rack|Panel de canales|채널 랙|通道机架|チャンネルラック|Rack de canaux
+Browser|Explorador|브라우저|浏览器|ブラウザー|Navigateur
+Current project|Proyecto actual|현재 프로젝트|当前工程|現在のプロジェクト|Projet actuel
+Plugin library|Biblioteca de plugins|플러그인 라이브러리|插件库|プラグインライブラリ|Bibliothèque de plug-ins
+Plugin presets|Preajustes de plugins|플러그인 프리셋|插件预设|プラグインプリセット|Préréglages de plug-ins
+Channel presets|Preajustes de canal|채널 프리셋|通道预设|チャンネルプリセット|Préréglages de canaux
+My projects|Mis proyectos|내 프로젝트|我的工程|マイプロジェクト|Mes projets
+Note names|Nombres de notas|음이름|音名|音名|Noms des notes
+Black notes|Teclas negras|검은 건반|黑键|黒鍵|Touches noires
+English|Inglés|영어|英语|英語|Anglais
+Germanic|Germánico|독일식|德式|ドイツ式|Germanique
+Solfege (do, re, mi, ...)|Solfeo (do, re, mi, ...)|계이름 (도, 레, 미, ...)|唱名（Do、Re、Mi…）|階名（ド、レ、ミ…）|Solfège (do, ré, mi, ...)
+Sharps - #|Sostenidos - #|올림표 - #|升号 - #|シャープ - #|Dièses - #
+Flats - b|Bemoles - b|내림표 - b|降号 - b|フラット - b|Bémols - b
+Display|Pantalla|화면|显示|表示|Affichage
+System|Sistema|시스템|系统|システム|Système
+Input|Entrada|입력|输入|入力|Entrée
+Animations|Animaciones|애니메이션|动画|アニメーション|Animations
+Smoothing|Suavizado|부드럽게|平滑|滑らかさ|Lissage
+Animation refresh rate|Frecuencia de animación|애니메이션 새로 고침 빈도|动画刷新率|アニメーションの更新頻度|Fréquence des animations
+Force refreshes|Forzar actualización|강제 새로 고침|强制刷新|強制再描画|Forcer le rafraîchissement
+Transparent menus|Menús transparentes|투명 메뉴|透明菜单|透明メニュー|Menus transparents
+Thick lines|Líneas gruesas|굵은 선|粗线|太い線|Lignes épaisses
+High visibility|Alta visibilidad|높은 가시성|高可见度|視認性を高める|Haute visibilité
+Colorful waveforms|Formas de onda a color|컬러 파형|彩色波形|カラー波形|Formes d’onde colorées
+Off|Desactivado|끔|关闭|オフ|Désactivé
+On|Activado|켬|开启|オン|Activé
+Optimize for|Optimizar para|최적화 대상|优化目标|最適化対象|Optimiser pour
+Multi-button mouse|Mouse con varios botones|다중 버튼 마우스|多键鼠标|多ボタンマウス|Souris multibouton
+Manage shortcuts|Administrar atajos|단축키 관리|管理快捷键|ショートカットの管理|Gérer les raccourcis
+Click-and-hold gestures|Gestos al mantener presionado|길게 누르기 동작|长按手势|長押し操作|Gestes d’appui prolongé
+Right button clears steps|El clic derecho borra pasos|오른쪽 버튼으로 스텝 지우기|右键清除步进|右クリックでステップを消去|Le clic droit efface les pas
+Vertical scrolling speed|Velocidad de desplazamiento vertical|세로 스크롤 속도|垂直滚动速度|縦スクロール速度|Vitesse de défilement vertical
+Horizontal scrolling speed|Velocidad de desplazamiento horizontal|가로 스크롤 속도|水平滚动速度|横スクロール速度|Vitesse de défilement horizontal
+Swap mouse buttons for drawing|Intercambiar botones al dibujar|그리기 버튼 바꾸기|交换绘图鼠标按键|描画用のマウスボタンを交換|Inverser les boutons pour dessiner
+Undo history|Historial de cambios|실행 취소 기록|撤销历史|取り消し履歴|Historique d’annulation
+Close|Cerrar|닫기|关闭|閉じる|Fermer
+Cancel|Cancelar|취소|取消|キャンセル|Annuler
+Error|Error|오류|错误|エラー|Erreur
+Confirm|Confirmar|확인|确认|確認|Confirmer
+Device|Dispositivo|장치|设备|デバイス|Périphérique
+Sample rate|Frecuencia de muestreo|샘플 레이트|采样率|サンプルレート|Fréquence d’échantillonnage
+Buffer length|Tamaño del búfer|버퍼 길이|缓冲区长度|バッファサイズ|Taille du tampon
+Mode|Modo|모드|模式|モード|Mode
+Audio settings|Configuración de audio|오디오 설정|音频设置|オーディオ設定|Paramètres audio
+General settings|Configuración general|일반 설정|常规设置|一般設定|Paramètres généraux
+File settings|Configuración de archivos|파일 설정|文件设置|ファイル設定|Paramètres des fichiers
+MIDI settings|Configuración MIDI|MIDI 설정|MIDI 设置|MIDI 設定|Paramètres MIDI
+Recent projects|Proyectos recientes|최근 프로젝트|最近的工程|最近のプロジェクト|Projets récents
+Save to new project folder|Guardar en nueva carpeta de proyecto|새 프로젝트 폴더에 저장|保存到新工程文件夹|新しいプロジェクトフォルダーに保存|Enregistrer dans un nouveau dossier de projet
+Save as template|Guardar como plantilla|템플릿으로 저장|另存为模板|テンプレートとして保存|Enregistrer comme modèle
+Export audio|Exportar audio|오디오 내보내기|导出音频|オーディオを書き出す|Exporter l’audio
+Export MP3|Exportar MP3|MP3 내보내기|导出 MP3|MP3 を書き出す|Exporter en MP3
+Export MIDI|Exportar MIDI|MIDI 내보내기|导出 MIDI|MIDI を書き出す|Exporter en MIDI
+Export zipped project|Exportar proyecto comprimido|압축 프로젝트 내보내기|导出压缩工程|圧縮プロジェクトを書き出す|Exporter le projet compressé
+Restore backup|Restaurar respaldo|백업 복원|恢复备份|バックアップを復元|Restaurer une sauvegarde
+More plugins|Más plugins|플러그인 더 보기|更多插件|その他のプラグイン|Autres plug-ins
+Channel|Canal|채널|通道|チャンネル|Canal
+Misc|Varios|기타|其他|その他|Divers
+Audio clip|Clip de audio|오디오 클립|音频片段|オーディオクリップ|Clip audio
+Automation clip|Clip de automatización|자동화 클립|自动化片段|オートメーションクリップ|Clip d’automation
+Layer|Capa|레이어|图层|レイヤー|Couche
+Categories|Categorías|범주|分类|カテゴリー|Catégories
+Simple|Simple|간단히|简单|シンプル|Simple
+By vendor|Por fabricante|제조사별|按厂商|メーカー別|Par éditeur
+Other|Otros|기타|其他|その他|Autres
+Effect|Efecto|효과|效果|エフェクト|Effet
+Plugin palette|Selector de plugins|플러그인 선택|插件面板|プラグインパレット|Palette de plug-ins
+Browse plugin library|Explorar biblioteca de plugins|플러그인 라이브러리 열기|浏览插件库|プラグインライブラリを開く|Parcourir la bibliothèque de plug-ins
+Browse all installed plugins|Ver todos los plugins instalados|설치된 플러그인 보기|浏览所有已安装的插件|インストール済みプラグインを表示|Voir les plug-ins installés
+Browse presets|Explorar preajustes|프리셋 찾아보기|浏览预设|プリセットを参照|Parcourir les préréglages
+Rescan plugins (fast)|Volver a detectar plugins (rápido)|플러그인 빠른 재검색|快速重新扫描插件|プラグインを高速再スキャン|Réanalyser les plug-ins (rapide)
+Manage plugins|Administrar plugins|플러그인 관리|管理插件|プラグインの管理|Gérer les plug-ins
+Pattern|Patrón|패턴|乐段|パターン|Motif
+New empty pattern|Nuevo patrón vacío|새 빈 패턴|新建空白乐段|新しい空のパターン|Nouveau motif vide
+Next empty pattern|Siguiente patrón vacío|다음 빈 패턴|下一个空白乐段|次の空のパターン|Motif vide suivant
+Select in arranger|Seleccionar en el arreglo|편곡기에서 선택|在编曲器中选择|アレンジャーで選択|Sélectionner dans l’arrangeur
+Rename and colour|Renombrar y cambiar color|이름 및 색상 변경|重命名并更改颜色|名前と色を変更|Renommer et colorer
+Change color|Cambiar color|색상 변경|更改颜色|色を変更|Changer la couleur
+Random color|Color aleatorio|무작위 색상|随机颜色|ランダムな色|Couleur aléatoire
+Set time signature|Cambiar compás|박자표 설정|设置拍号|拍子を設定|Définir la signature rythmique
+Transpose|Transponer|조옮김|移调|移調|Transposer
+Clone|Duplicar|복제|克隆|複製|Dupliquer
+Move up|Mover arriba|위로 이동|上移|上に移動|Monter
+Move down|Mover abajo|아래로 이동|下移|下に移動|Descendre
+Split by instrument|Dividir por instrumento|악기별로 분리|按乐器拆分|楽器ごとに分割|Scinder par instrument
+Windows|Ventanas|창|窗口|ウィンドウ|Fenêtres
+Arranger|Arreglo|편곡기|编曲器|アレンジャー|Arrangeur
+Instrument rack|Panel de instrumentos|악기 랙|乐器机架|インストゥルメントラック|Rack d’instruments
+Clip palette|Selector de clips|클립 선택|片段面板|クリップパレット|Palette de clips
+Tap tempo|Marcar tempo|탭 템포|敲击测速|タップテンポ|Tempo par tapotement
+Touch controller|Control táctil|터치 컨트롤러|触控控制器|タッチコントローラー|Contrôleur tactile
+Theme settings|Configuración del tema|테마 설정|主题设置|テーマ設定|Paramètres du thème
+Project info|Información del proyecto|프로젝트 정보|工程信息|プロジェクト情報|Infos du projet
+Metronome|Metrónomo|메트로놈|节拍器|メトロノーム|Métronome
+Count-in|Conteo previo|예비 박자|预备拍|カウントイン|Décompte
+Start on input|Iniciar con la entrada|입력 시 시작|收到输入时开始|入力時に開始|Démarrer à la réception
+Auto scrolling|Desplazamiento automático|자동 스크롤|自动滚动|自動スクロール|Défilement automatique
+Help index|Índice de ayuda|도움말 색인|帮助索引|ヘルプ目次|Index de l’aide
+Tutorials|Tutoriales|튜토리얼|教程|チュートリアル|Tutoriels
+Keyboard shortcuts|Atajos de teclado|키보드 단축키|键盘快捷键|キーボードショートカット|Raccourcis clavier
+Support|Soporte|지원|支持|サポート|Assistance
+Troubleshooting|Solución de problemas|문제 해결|故障排除|トラブルシューティング|Dépannage
+Report a bug|Reportar un error|버그 신고|报告错误|不具合を報告|Signaler un bogue
+Diagnostics|Diagnóstico|진단|诊断|診断|Diagnostic
+What's new|Novedades|새로운 기능|新增功能|新機能|Nouveautés
+Check for updates|Buscar actualizaciones|업데이트 확인|检查更新|更新を確認|Rechercher des mises à jour
+Lemon Studio website|Sitio web de Lemon Studio|Lemon Studio 웹사이트|Lemon Studio 网站|Lemon Studio のウェブサイト|Site web de Lemon Studio
+Favorites|Favoritos|즐겨찾기|收藏|お気に入り|Favoris
+All|Todo|모두|全部|すべて|Tout
+Playful|Dinámicas|생동감|活泼|軽快|Dynamiques
+Ultrasmooth|Ultrasuave|매우 부드럽게|超流畅|超滑らか|Très fluide
