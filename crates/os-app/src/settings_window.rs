@@ -188,11 +188,28 @@ mod tests {
         let mut app = App::new(None);
         app.open_settings(settings::GENERAL);
         app.paint(&mut c, None);
-        // Main GUI scaling opens its list under its box, System marked; Language is not available yet.
+        // Language opens its list, shows the default, and applies a choice during the same session.
+        let language = |app: &App| {
+            app.hits.iter().rev().find(|h| matches!(&h.action, Action::Settings(SAct::Combo(l, ..)) if *l == UI_LANGUAGE.label)).map(|h| h.rect).expect("Language is editable")
+        };
+        let r = language(&app);
+        click(&mut app, &mut c, r);
+        let menu = app.state.playlist.popup.as_ref().expect("language menu");
+        assert_eq!(menu.items.len(), UI_LANGUAGE.choices.len());
+        assert_eq!(menu.items[UI_LANGUAGE.default].mark, crate::playlist::Mark::Radio(true));
+        let korean = hit_rect(&app, &Action::PlPopup(2));
+        click(&mut app, &mut c, korean);
+        assert_eq!(crate::locale::tr("Language"), "언어");
+        assert_eq!(choice(&UI_LANGUAGE), "ko-KR");
+        assert_eq!(choice(&NOTE_NAMES), "English");
+        let r = language(&app);
+        click(&mut app, &mut c, r);
+        let english = hit_rect(&app, &Action::PlPopup(0));
+        click(&mut app, &mut c, english);
+        // Main GUI scaling opens its list under its box, System marked.
         let combo = |app: &App| {
             app.hits.iter().rev().find(|h| matches!(&h.action, Action::Settings(SAct::Combo(l, ..)) if *l == MAIN_GUI_SCALING.label)).map(|h| h.rect).expect("the combo works")
         };
-        assert!(app.hits.iter().any(|h| h.action == Action::Placeholder("Language")));
         let r = combo(&app);
         click(&mut app, &mut c, r);
         let p = app.state.playlist.popup.as_ref().expect("its menu");
