@@ -150,3 +150,4 @@ Favorites|Favoritos|즐겨찾기|收藏|お気に入り|Favoris
 All|Todo|모두|全部|すべて|Tout
 Playful|Dinámicas|생동감|活泼|軽快|Dynamiques
 Ultrasmooth|Ultrasuave|매우 부드럽게|超流畅|超滑らか|Très fluide
+Could not read this audio file.|No se pudo leer este archivo de audio.|오디오 파일 오류|无法打开音频文件。|オーディオファイルを開けません。|Impossible de lire ce fichier audio.
