@@ -51,7 +51,7 @@ English|Inglés|영어|英语|英語|Anglais
 Germanic|Germánico|독일식|德式|ドイツ式|Germanique
 Solfege (do, re, mi, ...)|Solfeo (do, re, mi, ...)|계이름 (도, 레, 미, ...)|唱名（Do、Re、Mi…）|階名（ド、レ、ミ…）|Solfège (do, ré, mi, ...)
 Sharps - #|Sostenidos - #|올림표 - #|升号 - #|シャープ - #|Dièses - #
-Flats - b|Bemoles - b|내림표 - b|降号 - b|フラット - b|Bémols - b
+Flats - ♭|Bemoles - ♭|내림표 - ♭|降号 - ♭|フラット - ♭|Bémols - ♭
 Display|Pantalla|화면|显示|表示|Affichage
 System|Sistema|시스템|系统|システム|Système
 Input|Entrada|입력|输入|入力|Entrée
