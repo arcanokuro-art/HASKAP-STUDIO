@@ -474,6 +474,21 @@ pub fn bar_layout(c: &mut os_ui::Canvas) -> [(f32, f32, f32); 8] {
     const X: [f32; 8] = [8.0, 35.0, 61.0, 88.0, 143.0, 176.0, 226.0, 266.0];
     const END: f32 = 300.0;
     let mut out = [(0.0, 0.0, 6.0); 8];
+    if !crate::locale::is_english() {
+        for width in [BAR_FONT.width, 5, 4, 3, 2, 1] {
+            let font = Font::condensed(BAR_FONT.size, width);
+            let mut x = X[0];
+            for (slot, menu) in out.iter_mut().zip(MENUS) {
+                let end = x + c.text_width(font, crate::locale::tr(menu.title));
+                *slot = (x, end, f32::from(width));
+                x = end + 6.0;
+            }
+            if x <= END {
+                break;
+            }
+        }
+        return out;
+    }
     for width in [BAR_FONT.width, 5, 4] {
         let f = Font::condensed(BAR_FONT.size, width);
         let mut fits = true;
@@ -521,11 +536,15 @@ pub fn shortcut_now(item: &Item) -> &'static str {
 /// `label_of` for the project as it is now: EDIT's entries name the step they act on, "Undo step seq edit" (spec:
 /// ui/settings-choices.md "Undo history: the four checks (2026-10-16)").
 pub fn label_now(s: &State, menu: usize, item: &Item) -> std::borrow::Cow<'static, str> {
-    match (menu, item.label) {
+    let label = match (menu, item.label) {
         (EDIT_MENU, "Undo") => crate::history::edit_label(&s.session, false).into(),
         (EDIT_MENU, "Redo") => crate::history::edit_label(&s.session, true).into(),
         (TOOLS_MENU, LOGGER_HEAD) => format!("{LOGGER_HEAD} (memory used: {}MB)", crate::audio_log::memory_mb()).into(),
         _ => label_of(menu, item),
+    };
+    match label {
+        std::borrow::Cow::Borrowed(source) => crate::locale::menu(source),
+        std::borrow::Cow::Owned(source) => crate::locale::menu(&source).into_owned().into(),
     }
 }
 
@@ -607,8 +626,13 @@ pub const CLIPS_SEL_LABEL: &str = "Switch selected audio clip channels to";
 pub fn sub_items(cmd: MenuCmd) -> Option<fn(&State) -> Vec<crate::playlist::PItem>> {
     let MenuCmd::Sub(sub) = cmd else { return None };
     Some(match sub {
-        // spec: ui/midi-files.md §1: FL's Import holds only MIDI file...
-        Sub::Import => |_| vec![crate::playlist::PItem::new("MIDI file...", crate::playlist::Cmd::MidiImport(false))],
+        Sub::Import => |_| {
+            use crate::playlist::{Cmd, PItem};
+            vec![
+                PItem::new(crate::locale::menu("Audio..."), Cmd::AudioImport),
+                PItem::new("MIDI file...", Cmd::MidiImport(false)),
+            ]
+        },
         // spec: ui/project-templates.md
         Sub::Templates => crate::project_files_ui::template_items,
         // spec: ui/plugin-menu.md §1: the effects, a pick into the selected mixer track's first empty slot as from F8.
@@ -749,7 +773,7 @@ pub fn bar_model(s: &State) -> Vec<BarMenu> {
                 for (i, item) in items.iter().enumerate() {
                     if recent_before(mi, items, i) {
                         rows.extend(recent_rows().into_iter().map(|r| match r {
-                            Recent::Head => BarRow { kind: Kind::Head, label: crate::recent::HEADING.into(), shortcut: "", enabled: false, mark: Mark::None, pick: None },
+                            Recent::Head => BarRow { kind: Kind::Head, label: crate::locale::tr(crate::recent::HEADING).into(), shortcut: "", enabled: false, mark: Mark::None, pick: None },
                             Recent::Project(n, p) => {
                                 let pick = Some((mi, RECENT_PICK + n));
                                 BarRow { kind: Kind::Item, label: crate::recent::label(&p), shortcut: crate::recent::KEYS[n], enabled: true, mark: Mark::None, pick }
@@ -769,14 +793,16 @@ pub fn bar_model(s: &State) -> Vec<BarMenu> {
                     flat += 1;
                 }
             }
-            BarMenu { title: bar_title(m.title), rows }
+            BarMenu { title: bar_title(crate::locale::tr(m.title)), rows }
         })
         .collect()
 }
 
 /// A menu's title as a native menu bar writes it: "FILE" is "File".
 pub fn bar_title(title: &str) -> String {
-    title.chars().enumerate().map(|(i, c)| if i == 0 { c } else { c.to_ascii_lowercase() }).collect()
+    let mut chars = title.chars();
+    let Some(initial) = chars.next() else { return String::new() };
+    std::iter::once(initial).chain(chars.flat_map(char::to_lowercase)).collect()
 }
 
 /// What choosing the menu bar row `pick` (`BarRow::pick`) does: what the same row of the dropdown does.
@@ -1041,7 +1067,7 @@ fn row_text(ui: &mut Ui, rr: Rect, label: &str, key: &str, sub: bool, ok: bool, 
 /// A Recent projects row's label, key and whether it opens a submenu.
 fn recent_text(r: &Recent) -> (String, &'static str, bool) {
     match r {
-        Recent::Head => (crate::recent::HEADING.into(), "", false),
+        Recent::Head => (crate::locale::tr(crate::recent::HEADING).into(), "", false),
         Recent::Project(n, p) => (crate::recent::label(p), crate::recent::KEYS[*n], false),
         Recent::More => (crate::recent::MORE.into(), "", true),
     }

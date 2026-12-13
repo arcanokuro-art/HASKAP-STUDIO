@@ -45,7 +45,8 @@ impl App {
         let mut items = Vec::new();
         for (i, &ch) in c.choices.iter().enumerate() {
             items.extend(headings(c).iter().filter(|h| h.0 == i).map(|h| PItem::head(h.1)));
-            items.push(PItem::new(ch, Cmd::Pref(c, i)).mark(Mark::Radio(i == now)));
+            let label = if c.key == UI_LANGUAGE.key { crate::locale::name(i) } else { crate::locale::tr(ch) };
+            items.push(PItem::new(label, Cmd::Pref(c, i)).mark(Mark::Radio(i == now)));
         }
         self.state.playlist.popup = Some(Popup { x, y: y + 1.0, items, sub: None, scroll: [0; 2] });
         self.invalidate();
@@ -55,6 +56,11 @@ impl App {
     pub fn pref_choose(&mut self, c: &'static Combo, i: usize) -> Option<String> {
         let band = crate::views::band_h(&self.state);
         set_choice(c, i);
+        if c.key == UI_LANGUAGE.key {
+            crate::locale::activate(index(c));
+            self.invalidate();
+            return Some(format!("{}: {}", crate::locale::tr(c.label), crate::locale::name(index(c))));
+        }
         // Toolbars scaling: the workspace's top follows the band's new height, the floating windows with it (spec:
         // ui/ui-scaling.md §1).
         if c.key == TOOLBARS_SCALING.key && !self.state.toolbar.hidden {
@@ -182,11 +188,28 @@ mod tests {
         let mut app = App::new(None);
         app.open_settings(settings::GENERAL);
         app.paint(&mut c, None);
-        // Main GUI scaling opens its list under its box, System marked; Language is not available yet.
+        // Language opens its list, shows the default, and applies a choice during the same session.
+        let language = |app: &App| {
+            app.hits.iter().rev().find(|h| matches!(&h.action, Action::Settings(SAct::Combo(l, ..)) if *l == UI_LANGUAGE.label)).map(|h| h.rect).expect("Language is editable")
+        };
+        let r = language(&app);
+        click(&mut app, &mut c, r);
+        let menu = app.state.playlist.popup.as_ref().expect("language menu");
+        assert_eq!(menu.items.len(), UI_LANGUAGE.choices.len());
+        assert_eq!(menu.items[UI_LANGUAGE.default].mark, crate::playlist::Mark::Radio(true));
+        let korean = hit_rect(&app, &Action::PlPopup(2));
+        click(&mut app, &mut c, korean);
+        assert_eq!(crate::locale::tr("Language"), "언어");
+        assert_eq!(choice(&UI_LANGUAGE), "ko-KR");
+        assert_eq!(choice(&NOTE_NAMES), "English");
+        let r = language(&app);
+        click(&mut app, &mut c, r);
+        let english = hit_rect(&app, &Action::PlPopup(0));
+        click(&mut app, &mut c, english);
+        // Main GUI scaling opens its list under its box, System marked.
         let combo = |app: &App| {
             app.hits.iter().rev().find(|h| matches!(&h.action, Action::Settings(SAct::Combo(l, ..)) if *l == MAIN_GUI_SCALING.label)).map(|h| h.rect).expect("the combo works")
         };
-        assert!(app.hits.iter().any(|h| h.action == Action::Placeholder("Language")));
         let r = combo(&app);
         click(&mut app, &mut c, r);
         let p = app.state.playlist.popup.as_ref().expect("its menu");

@@ -8,7 +8,7 @@ license.workspace = true
 [features]
 default = [
     "vst3", "vst2", "export-flac", "export-mp3", "export-ogg", "midi-io", "device", "fl-native", "rpc",
-    "stock-soft-clipper", "stock-fast-distortion", "stock-balance", "stock-stereo-enhancer",
+    "stock-soft-clipper", "stock-fast-distortion", "stock-balance", "stock-stereo-enhancer", "stock-vocal-focus",
     "stock-transient-processor", "stock-chorus", "stock-stereo-shaper", "stock-filter", "stock-flanger",
     "stock-phaser", "stock-peak-controller", "stock-formula-controller", "stock-vocoder", "stock-limiter",
     "stock-reverb", "stock-delay", "stock-pulp-filter", "stock-press", "stock-parametric-eq-2", "stock-drop",
@@ -40,6 +40,7 @@ stock-soft-clipper = ["dep:lemon-soft-clipper"]
 stock-fast-distortion = ["dep:lemon-fast-distortion"]
 stock-balance = ["dep:lemon-balance"]
 stock-stereo-enhancer = ["dep:lemon-stereo-enhancer"]
+stock-vocal-focus = ["dep:lemon-vocal-focus"]
 stock-transient-processor = ["dep:lemon-transient-processor"]
 stock-chorus = ["dep:lemon-chorus"]
 stock-stereo-shaper = ["dep:lemon-stereo-shaper"]
@@ -89,6 +90,7 @@ lemon-soft-clipper = { path = "../../plugins/lemon-soft-clipper", optional = tru
 lemon-fast-distortion = { path = "../../plugins/lemon-fast-distortion", optional = true, default-features = false, features = ["linked"] }
 lemon-balance = { path = "../../plugins/lemon-balance", optional = true, default-features = false, features = ["linked"] }
 lemon-stereo-enhancer = { path = "../../plugins/lemon-stereo-enhancer", optional = true, default-features = false, features = ["linked"] }
+lemon-vocal-focus = { path = "../../plugins/lemon-vocal-focus", optional = true, default-features = false, features = ["linked"] }
 lemon-transient-processor = { path = "../../plugins/lemon-transient-processor", optional = true, default-features = false, features = ["linked"] }
 lemon-chorus = { path = "../../plugins/lemon-chorus", optional = true, default-features = false, features = ["linked"] }
 lemon-small-fx = { path = "../../plugins/lemon-small-fx", default-features = false }

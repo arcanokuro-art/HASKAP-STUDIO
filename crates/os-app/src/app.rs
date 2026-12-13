@@ -2395,6 +2395,11 @@ impl App {
                     s.message = Some(e);
                 }
             }
+            Then::AudioImport => {
+                if let Some(path) = file {
+                    self.audio_file_chosen(&path);
+                }
+            }
             Then::MidiImport(piano) => {
                 if let Some(p) = file {
                     self.midi_file_chosen(p, piano);
@@ -4731,6 +4736,28 @@ impl App {
         clip.muted = false;
         p.arrangements = vec![os_model::Arrangement { clips: vec![clip], ..Default::default() }];
         self.state.session.transport.preview_song(p);
+    }
+
+    /// Import a file as a clip at the start of the arrangement on the first empty track.
+    pub fn import_audio_dialog(&mut self) {
+        use crate::dialog::Then;
+        use crate::filedlg::{FileDlg, Mode};
+        let audio = crate::locale::tr("Audio");
+        self.file_dialog(FileDlg::new(Mode::Open, audio, "import_audio", Then::AudioImport)
+            .filter(audio, &["wav", "mp3", "ogg", "flac", "aiff", "aif", "m4a"]));
+    }
+
+    fn audio_file_chosen(&mut self, path: &std::path::Path) {
+        use crate::dialog::{spans, Kind};
+        let s = &mut self.state;
+        let track = crate::playlist::free_track(s, 0, 0, u32::MAX);
+        if crate::playlist::add_audio_clip_as(s, &path.to_string_lossy(), track, 0, "Import audio").is_some() {
+            s.raise(Win::Playlist);
+            s.playlist.track = track;
+        } else {
+            let message = crate::locale::tr("Could not read this audio file.");
+            self.tell(Kind::Warning, crate::locale::tr("Error"), spans(&[message, "\n", &path.to_string_lossy()]));
+        }
     }
 
     /// A file dropped on the window: audio onto the playlist becomes an audio clip; a project opens.
@@ -15881,6 +15908,44 @@ mod tests {
             assert_eq!(ch.kind, ChannelKind::AudioClip, "{name}");
             assert_eq!(ch.sample_path.as_deref().map(|p| p.ends_with(name)), Some(true), "{name}");
         }
+    }
+
+    #[test]
+    fn file_import_menu_adds_supported_audio_and_handles_cancel_and_error() {
+        use crate::dialog::fake;
+        use crate::playlist::{self, Cmd};
+        use crate::views::menus::{self, FILE_OPEN};
+        let mut app = App::new(None);
+        let import = (FILE_OPEN..).map_while(|i| menus::item_at(0, i))
+            .find(|item| item.label == "Import").expect("File > Import");
+        let entries = menus::sub_items(import.cmd).expect("Import submenu")(&app.state);
+        let audio = entries.iter().find(|entry| matches!(entry.cmd, Cmd::AudioImport)).expect("Audio option");
+        assert!(entries.iter().any(|entry| matches!(entry.cmd, Cmd::MidiImport(false))));
+
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let fixtures = root.join("tests/data/audio-import");
+        let engine_data = root.join("../os-engine/tests/data");
+        for (track, file) in [
+            fixtures.join("tone.wav"), engine_data.join("click_sine.mp3"), fixtures.join("tone.ogg"),
+            fixtures.join("tone.flac"), fixtures.join("tone.aiff"), engine_data.join("sine_aac.m4a"),
+            engine_data.join("sine_alac.m4a"),
+        ].into_iter().enumerate() {
+            fake::answer(Some(file.clone()));
+            playlist::run(&mut app, audio.cmd.clone());
+            let clip = crate::edit::playlist::clips(&app.state.session).last().expect("audio clip");
+            assert_eq!((usize::from(clip.track), clip.position), (track, 0), "{file:?}");
+            assert!(clip.length > 0, "{file:?}");
+            assert!(app.state.in_front(Win::Playlist));
+        }
+
+        let before = crate::edit::playlist::clips(&app.state.session).len();
+        fake::answer(None);
+        playlist::run(&mut app, audio.cmd.clone());
+        assert_eq!(crate::edit::playlist::clips(&app.state.session).len(), before);
+        fake::answer(Some(fixtures.join("missing.wav")));
+        playlist::run(&mut app, audio.cmd.clone());
+        assert_eq!(crate::edit::playlist::clips(&app.state.session).len(), before);
+        assert!(app.top_message().expect("import error dialog").1.contains("missing.wav"));
     }
 
     /// A minute-long audio clip whose file has a `smpl` loop (as FL's exports write), exported as the whole song: the

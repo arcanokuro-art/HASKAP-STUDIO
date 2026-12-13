@@ -730,7 +730,7 @@ fn menu_bar(ui: &mut Ui, c: &Ctx) {
     }
     let layout = menus::bar_layout(ui.c);
     for (i, (m, (x0, x1, width))) in menus::MENUS.iter().zip(layout).enumerate() {
-        let title = m.title;
+        let title = crate::locale::tr(m.title);
         let r = a.r(Rect::new(x0 - 3.0, 47.0, x1 - x0 + 6.0, 29.0));
         let hov = ui.hit(r, Action::Menu(i), title);
         let open = s.menu_open == Some(i) && !c.preview;

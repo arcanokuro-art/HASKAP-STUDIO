@@ -115,7 +115,7 @@ fn msg_box(ui: &mut Ui, s: &State, m: &Modal, msg: &Msg) {
     let lines = wrap(ui, font, &msg.text, MAX_W - TEXT_X - TEXT_R);
     let text_w = lines.iter().map(|l| line_width(ui, font, l)).fold(0.0, f32::max);
     let bf = Font::new(13);
-    let widths: Vec<f32> = (0..msg.buttons.len()).map(|i| (ui.c.text_width(bf, msg.label(i)) + 28.0).max(BTN_W).round()).collect();
+    let widths: Vec<f32> = (0..msg.buttons.len()).map(|i| (ui.c.text_width(bf, crate::locale::tr(msg.label(i))) + 28.0).max(BTN_W).round()).collect();
     let buttons_w = widths.iter().sum::<f32>() + 6.0 * widths.len().saturating_sub(1) as f32;
     // Remember my choice sits left of the buttons (spec: ui/settings-choices.md "Hints and warnings: Manage messages
     // and Project data size warning (2026-10-16)").
@@ -123,7 +123,7 @@ fn msg_box(ui: &mut Ui, s: &State, m: &Modal, msg: &Msg) {
     let w = (text_w + TEXT_X + TEXT_R).max(buttons_w + 24.0 + remember_w).max(MIN_W).ceil();
     let body_h = (27.0 + lines.len() as f32 * LINE).max(91.0);
     let r = place(s, m, w, 28.0 + body_h + 63.0);
-    frame(ui, r, &msg.title);
+    frame(ui, r, crate::locale::tr(&msg.title));
     let body = Rect::new(r.x + 5.0, r.y + 28.0, r.w - 10.0, body_h);
     panel(ui, body);
     icon(ui, msg.kind, r.x + ICON_X, body.y + 45.0);
@@ -147,8 +147,9 @@ fn msg_box(ui: &mut Ui, s: &State, m: &Modal, msg: &Msg) {
         let b = Rect::new(bx, by, bw, BTN_H);
         let act = Action::Dlg(DHit::Button(i));
         let down = ui.down(b, &act);
-        let hov = ui.hit(b, act, msg.label(i));
-        button(ui, b, msg.label(i), i == msg.focus, hov, down, true);
+        let label = crate::locale::tr(msg.label(i));
+        let hov = ui.hit(b, act, label);
+        button(ui, b, label, i == msg.focus, hov, down, true);
         bx += bw + 6.0;
     }
 }

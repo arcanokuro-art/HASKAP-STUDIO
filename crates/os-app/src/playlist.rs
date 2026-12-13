@@ -579,6 +579,7 @@ pub enum Cmd {
     /// FILE ▸ Import ▸ MIDI file... and the piano roll's Import MIDI file... (true), Export MIDI... and Export as MIDI
     /// file... (spec: ui/midi-files.md §1).
     MidiImport(bool),
+    AudioImport,
     MidiExport(bool),
     /// The Arpeggiate dialog's menus (spec: ui/piano-arpeggiate.md §1).
     Arp(crate::arpeggiate::ACmd),
@@ -4021,6 +4022,10 @@ pub fn run(app: &mut App, cmd: Cmd) -> Option<String> {
             app.open_web(url);
             return None;
         }
+        Cmd::AudioImport => {
+            app.import_audio_dialog();
+            return None;
+        }
         Cmd::MidiImport(piano) => {
             app.import_midi_dialog(piano);
             return None;
@@ -4806,7 +4811,7 @@ pub fn run(app: &mut App, cmd: Cmd) -> Option<String> {
         Cmd::Genre(_) => None,
         Cmd::Theme(_) => None,
         Cmd::Template(_) | Cmd::NewTemplate(_) => None,
-        Cmd::Arp(_) | Cmd::MidiImport(_) | Cmd::MidiExport(_) | Cmd::OpenRecent(_) | Cmd::Web(_) => None,
+        Cmd::Arp(_) | Cmd::AudioImport | Cmd::MidiImport(_) | Cmd::MidiExport(_) | Cmd::OpenRecent(_) | Cmd::Web(_) => None,
         Cmd::FlamPreset(_) => None,
         Cmd::Limit(_) => None,
         Cmd::Claw(_) => None,

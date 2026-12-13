@@ -36,6 +36,7 @@ pub mod ticks;
 pub mod transient_processor;
 pub mod view;
 pub mod vocoder;
+pub mod vocal_focus;
 
 use std::marker::PhantomData;
 use std::num::NonZeroU32;
@@ -129,6 +130,7 @@ pub trait Sound: Send {
     /// New settings: they act from this block on (gains glide where the original's do).
     fn set(&mut self, v: &[i32]);
     fn set_sample_rate(&mut self, rate: u32);
+    fn set_tempo(&mut self, _bpm: f64) {}
     /// Forgets what the sound holds (a delay line), as at the start of a song.
     fn reset(&mut self);
     fn process(&mut self, left: &mut [f32], right: &mut [f32]);
@@ -305,10 +307,13 @@ impl<K: Kind> Plugin for SmallFx<K> {
         }
     }
 
-    fn process(&mut self, buffer: &mut Buffer, _aux: &mut AuxiliaryBuffers, _ctx: &mut impl ProcessContext<Self>) -> ProcessStatus {
+    fn process(&mut self, buffer: &mut Buffer, _aux: &mut AuxiliaryBuffers, ctx: &mut impl ProcessContext<Self>) -> ProcessStatus {
         let s = self.settings();
         let Some(dsp) = &mut self.dsp else { return ProcessStatus::Normal };
         dsp.set(&s[..K::SPEC.settings.len()]);
+        if let Some(bpm) = ctx.transport().tempo {
+            dsp.set_tempo(bpm);
+        }
         let out = buffer.as_slice();
         if out.len() < 2 {
             return ProcessStatus::Normal;

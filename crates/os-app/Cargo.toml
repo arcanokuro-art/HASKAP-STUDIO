@@ -8,7 +8,7 @@ license.workspace = true
 [features]
 default = [
     "vst3", "vst2", "export-flac", "export-mp3", "export-ogg", "midi-io", "device", "fl-native", "rpc", "plugin-windows",
-    "stock-soft-clipper", "stock-fast-distortion", "stock-balance", "stock-stereo-enhancer",
+    "stock-soft-clipper", "stock-fast-distortion", "stock-balance", "stock-stereo-enhancer", "stock-vocal-focus",
     "stock-transient-processor", "stock-chorus", "stock-stereo-shaper", "stock-filter", "stock-flanger",
     "stock-phaser", "stock-peak-controller", "stock-formula-controller", "stock-vocoder", "stock-limiter",
     "stock-reverb", "stock-delay", "stock-pulp-filter", "stock-press", "stock-parametric-eq-2", "stock-drop",
@@ -37,6 +37,7 @@ stock-soft-clipper = ["os-session/stock-soft-clipper", "dep:lemon-soft-clipper"]
 stock-fast-distortion = ["os-session/stock-fast-distortion", "dep:lemon-fast-distortion"]
 stock-balance = ["os-session/stock-balance", "dep:lemon-balance"]
 stock-stereo-enhancer = ["os-session/stock-stereo-enhancer", "dep:lemon-stereo-enhancer"]
+stock-vocal-focus = ["os-session/stock-vocal-focus", "dep:lemon-vocal-focus"]
 stock-transient-processor = ["os-session/stock-transient-processor", "dep:lemon-transient-processor"]
 stock-chorus = ["os-session/stock-chorus", "dep:lemon-chorus"]
 stock-stereo-shaper = ["os-session/stock-stereo-shaper", "dep:lemon-stereo-shaper"]
@@ -90,6 +91,7 @@ lemon-soft-clipper = { path = "../../plugins/lemon-soft-clipper", optional = tru
 lemon-fast-distortion = { path = "../../plugins/lemon-fast-distortion", optional = true, features = ["linked", "editor"] }
 lemon-balance = { path = "../../plugins/lemon-balance", optional = true, features = ["linked", "editor"] }
 lemon-stereo-enhancer = { path = "../../plugins/lemon-stereo-enhancer", optional = true, features = ["linked", "editor"] }
+lemon-vocal-focus = { path = "../../plugins/lemon-vocal-focus", optional = true, features = ["linked", "editor"] }
 lemon-transient-processor = { path = "../../plugins/lemon-transient-processor", optional = true, features = ["linked", "editor"] }
 lemon-chorus = { path = "../../plugins/lemon-chorus", optional = true, features = ["linked", "editor"] }
 lemon-small-fx = { path = "../../plugins/lemon-small-fx", features = ["editor"] }

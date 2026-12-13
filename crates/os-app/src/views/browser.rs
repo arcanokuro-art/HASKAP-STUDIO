@@ -960,7 +960,7 @@ pub fn paint(ui: &mut Ui, s: &State, r: Rect) {
         icons::draw(ui.c, icon, Rect::new(r.x + 1.0, 87.0 + dy, 12.0, 14.0), if hov { t.glyph } else { t.text_dim });
     }
     // Level with the arrows before it (their middle is y 94).
-    ui.c.text_mid(os_ui::Font::new(14), 52.0, 94.0 + dy, t.text_dim, "Browser");
+    ui.c.text_mid(os_ui::Font::new(14), 52.0, 94.0 + dy, t.text_dim, crate::locale::tr("Browser"));
     // Tabs (spec ui/browser.md §1): FL's five without Online content, sharing the strip.
     ui.c.fill_rect(Rect::span(0.0, bw - 1.0, 106.0 + dy, 141.0 + dy), t.browser_tabs);
     const TIPS: [&str; 4] = ["All", "Current project", "Plugin library", "Favorites"];
@@ -983,9 +983,10 @@ pub fn paint(ui: &mut Ui, s: &State, r: Rect) {
         }
         let c = if hov || i == s.browser_tab { t.glyph } else { t.glyph.shade(-0.1) };
         if names {
-            let w = ui.c.text_width(tab_font, TIPS[i]).min(rr.w - 6.0);
+            let label = crate::locale::tr(TIPS[i]);
+            let w = ui.c.text_width(tab_font, label).min(rr.w - 6.0);
             ui.c.push_clip(rr.inset(2.0));
-            ui.c.text_mid(tab_font, cx - w / 2.0, 123.0 + dy, c, TIPS[i]);
+            ui.c.text_mid(tab_font, cx - w / 2.0, 123.0 + dy, c, label);
             ui.c.pop_clip();
         } else {
             icons::draw(ui.c, icon, Rect::new(cx - 9.0, 114.0 + dy, 18.0, 18.0), c);
@@ -1058,7 +1059,12 @@ pub fn paint(ui: &mut Ui, s: &State, r: Rect) {
         let (f, w) = (os_ui::Font::new(17), bw - 1.0 - x - 27.0 - if fav { 16.0 } else { 0.0 });
         // The label level with the icon (both are centred on the row).
         let ty = y + ROW_H / 2.0 - ui.c.cap_mid(f);
-        let over = ui.c.text_width(f, &row.label) - w;
+        let text = if row.depth == 0 && row.path.is_none() && ROOTS.iter().any(|group| group.0 == row.label) {
+            crate::locale::tr(&row.label)
+        } else {
+            &row.label
+        };
+        let over = ui.c.text_width(f, text) - w;
         // Hovered, a label that does not fit scrolls (§9) rather than being cut.
         if hov && over > 0.0 {
             let now = crate::anim::now();
@@ -1066,12 +1072,12 @@ pub fn paint(ui: &mut Ui, s: &State, r: Rect) {
             let off = marquee_offset(now.duration_since(since).as_secs_f32(), over);
             let lr = Rect::new(x + 25.0, y, w, ROW_H);
             ui.c.push_clip(lr);
-            ui.c.text(f, lr.x - off, ty, c, &row.label);
+            ui.c.text(f, lr.x - off, ty, c, text);
             ui.c.pop_clip();
             marquee = Some(Marquee { key: row.key.clone(), since, rect: lr, over, off });
             continue;
         }
-        let label = if row.path.is_some() { middle_cut(ui, f, &row.label, w) } else { row.label.clone() };
+        let label = if row.path.is_some() { middle_cut(ui, f, text, w) } else { text.to_owned() };
         ui.c.text_clip(f, x + 25.0, ty, w, c, &label);
     }
     *s.browser_marquee.borrow_mut() = marquee;

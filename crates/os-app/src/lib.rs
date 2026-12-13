@@ -198,6 +198,7 @@ pub mod save_form;
 pub mod scroll_speed;
 pub mod search_folders;
 pub mod settings_file;
+mod locale;
 pub mod update;
 pub use os_session::version;
 pub mod shortcuts;
