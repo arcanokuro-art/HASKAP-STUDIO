@@ -2228,6 +2228,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "lemon-vocal-focus"
+version = "0.0.1"
+dependencies = [
+ "lemon-small-fx",
+ "nih_plug",
+ "os-plugkit",
+]
+
+[[package]]
 name = "lemon-vocoder"
 version = "0.0.1"
 dependencies = [
@@ -3103,6 +3112,7 @@ dependencies = [
  "lemon-stereo-enhancer",
  "lemon-stereo-shaper",
  "lemon-transient-processor",
+ "lemon-vocal-focus",
  "lemon-vocoder",
  "libc",
  "midir",
@@ -3300,6 +3310,7 @@ dependencies = [
  "lemon-stereo-enhancer",
  "lemon-stereo-shaper",
  "lemon-transient-processor",
+ "lemon-vocal-focus",
  "lemon-vocoder",
  "libc",
  "midir",
